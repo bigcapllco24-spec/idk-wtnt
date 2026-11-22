@@ -681,7 +681,7 @@ body.in-room .room{opacity:1;pointer-events:auto;transition-delay:700ms}
 .vlist b{font-weight:400;display:block}.vlist small{color:var(--dim)}
 @media (max-width:760px){.vid{grid-template-columns:1fr}}
 /* guestbook */
-.abt{width:100%;margin-bottom:36px;padding:28px 30px;border:2px solid var(--paper);border-radius:22px 30px 18px 26px / 26px 18px 30px 22px;box-shadow:4px 5px 0 rgba(241,234,223,.25)}
+.abt{width:100%;margin-bottom:8px;padding:28px 30px;border:2px solid var(--paper);border-radius:22px 30px 18px 26px / 26px 18px 30px 22px;box-shadow:4px 5px 0 rgba(241,234,223,.25)}
 .abt h3{margin:0 0 18px;font:700 34px/1.15 'Cabin Sketch',var(--sans);letter-spacing:.01em}
 .abt h3 .wip{display:inline-block;padding:0 8px;background:var(--paper);color:var(--night);transform:rotate(-1.5deg)}
 .abt-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:start}
@@ -1051,7 +1051,7 @@ const ROOMS = {
   tees:    ['Tees',    'The clothes rack, with every tee 3D scanned so you can turn it around.'],
   misc:    ['Misc',    'The figures, toys and odd things on the desk, and where they came from.'],
   archive: ['Archive', 'Everything on the site in one list, newest first.'],
-  about:   ['About',   'What this desk is, and a notebook to leave a note in on your way out.'],
+  about:   ['About',   'What this desk is.'],
 };
 // Where the camera flies to for each room (% of the photo) and how far it zooms.
 const CAM = {
@@ -1456,7 +1456,7 @@ const COMING = { tees:true, misc:true };
 async function renderRoom(room){
   const box = $('#roomBody'); box.innerHTML = '';
   if (COMING[room]){ box.appendChild(el('p', 'empty', 'This room is still being built.')); return; }
-  if (room === 'about') return renderGuestbook(box);
+  if (room === 'about') return renderAbout(box);
   const items = await library(); ITEMS = items;
   if (inRoom !== room) return;
   if (room === 'sound') return renderSound(box, items.filter(i => i.type === 'track'));
