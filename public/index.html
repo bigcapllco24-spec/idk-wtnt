@@ -1616,8 +1616,8 @@ function baseRect(){
   const ty = parseFloat(scene.style.getPropertyValue('--ty'));
   return { left: innerWidth / 2 - W / 2, top: isNaN(ty) ? innerHeight / 2 - H / 2 : ty, width: W, height: H };
 }
-function focusScreen(id){
-  if (inRoom && !String(inRoom).startsWith('screen')){ back(); setTimeout(() => focusScreen(id), reduce ? 0 : 700); return; }
+// point the camera at a screen. Also re-run when the window changes size, so the zoomed view never ends up off to one side.
+function aimScreen(id){
   const q = QUADS[id], xs = q.map(p => p[0]), ys = q.map(p => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = baseRect();
@@ -1632,11 +1632,21 @@ function focusScreen(id){
   if (W >= innerWidth) L = Math.min(0, Math.max(innerWidth - W, L));
   if (H >= innerHeight) T = Math.min(0, Math.max(innerHeight - H, T));
   else T = innerHeight - H;   // zoomed out on a phone: sit the photo on the bottom edge
+  if (![s, L, T].every(Number.isFinite) || !innerWidth || !innerHeight) return false;   // window has no size yet (a background tab): wait for the next resize
   scene.classList.remove('drift');
   scene.style.setProperty('--ox', cx + '%'); scene.style.setProperty('--oy', cy + '%');
   scene.style.setProperty('--px', (L + s * oxl - r.left - oxl) + 'px');
   scene.style.setProperty('--py', (T + s * oyl - r.top - oyl) + 'px');
   scene.style.setProperty('--s', s);
+  return true;
+}
+let aimT = 0;
+function reAim(){ clearTimeout(aimT); aimT = setTimeout(() => { if (String(inRoom).startsWith('screen-')) aimScreen(inRoom.slice(7)); }, 120); }
+addEventListener('resize', reAim);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reAim(); });
+function focusScreen(id){
+  if (inRoom && !String(inRoom).startsWith('screen')){ back(); setTimeout(() => focusScreen(id), reduce ? 0 : 700); return; }
+  aimScreen(id);
   document.querySelectorAll('.screen').forEach(e => { const on = e.id === id; e.classList.toggle('active', on); e.setAttribute('aria-hidden', String(!on)); });
   inRoom = 'screen-' + id; camMove();
   body.classList.add('screen-mode');
