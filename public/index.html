@@ -335,6 +335,79 @@ body:not(.screen-mode) #laptop .os-tr .eq i{animation-play-state:paused}
 #monViz.carding .vz-card{opacity:1}
 #monViz.carding .vz-now{opacity:0}
 .vz-now{transition:opacity .6s ease}
+/* ---------- videos on the monitor ----------
+   Desk view: just the picture and a thin progress line. Zoomed in: title, controls and the list of videos;
+   they fade away while a video plays and come back when you move. */
+#monVid{--k:1}
+#monitor .mon-vid{position:absolute;inset:0;display:none;background:#000;color:#FFFFFF;font-family:var(--sans);overflow:hidden;overflow:clip}
+#monitor.video .mon-vid{display:block}
+#monitor.video .mon-wip,#monitor.video .mon-now,#monitor.video .inner,#monitor.video .bar,#monitor.video .mon-embed,#monitor.video .mon-viz,#monitor.video .mon-app{display:none}
+.mon-vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.mon-vid button{cursor:pointer;font-family:var(--sans);color:#FFFFFF}
+.mv-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.6) 0,transparent 24%,transparent 62%,rgba(0,0,0,.78) 100%);opacity:0;transition:opacity .35s ease}
+.mv-top,.mv-ctl,.mv-side,.mv-big{opacity:0;pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+.mv-top{position:absolute;left:44px;top:36px;right:calc(var(--k)*380px + 60px);display:flex;flex-direction:column;gap:6px}
+.mv-top small{font:500 calc(var(--k)*14px) var(--mono);letter-spacing:.16em;color:#B8B8B8}
+.mv-top b{font-weight:600;font-size:calc(var(--k)*34px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv-top i{font-style:normal;font-size:calc(var(--k)*15px);color:#B8B8B8}
+.mv-big{position:absolute;left:50%;top:50%;width:calc(var(--k)*108px);height:calc(var(--k)*108px);margin:calc(var(--k)*-54px) 0 0 calc(var(--k)*-54px);border-radius:50%;border:0;background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mv-big svg{width:42%;height:42%;fill:#000000;margin-left:6%}
+.mv-ctl{position:absolute;left:44px;right:44px;bottom:30px;display:flex;flex-direction:column;gap:calc(var(--k)*10px)}
+.mv-seek{display:flex;align-items:center;gap:calc(var(--k)*14px);font:calc(var(--k)*14px) var(--mono);color:#DADADA}
+.mv-bar{position:relative;flex:1;height:calc(var(--k)*22px);cursor:pointer;touch-action:none}
+.mv-bar::before,.mv-bar .buf,.mv-bar .fill{content:"";position:absolute;left:0;top:50%;height:calc(var(--k)*5px);margin-top:calc(var(--k)*-2.5px);border-radius:3px;width:100%;transform-origin:0 50%}
+.mv-bar::before{background:rgba(255,255,255,.22)}
+.mv-bar .buf{background:rgba(255,255,255,.3);transform:scaleX(0)}
+.mv-bar .fill{background:#FFFFFF;transform:scaleX(0)}
+.mv-bar i{position:absolute;top:50%;left:0;width:calc(var(--k)*14px);height:calc(var(--k)*14px);margin:calc(var(--k)*-7px) 0 0 calc(var(--k)*-7px);border-radius:50%;background:#FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.mv-bar:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px;border-radius:6px}
+.mv-row{display:flex;align-items:center;gap:calc(var(--k)*8px)}
+.mv-row .sp{flex:1}
+.mv-row button{width:calc(var(--k)*48px);height:calc(var(--k)*48px);border-radius:50%;border:0;background:transparent;display:grid;place-items:center}
+.mv-row button:hover,.mv-row button:focus-visible{background:rgba(255,255,255,.14);outline:0}
+.mv-row button:disabled{opacity:.35;cursor:default;background:transparent}
+.mv-row svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mv-row .pp{width:calc(var(--k)*58px);height:calc(var(--k)*58px);background:#FFFFFF;color:#000000}
+.mv-row .pp:hover,.mv-row .pp:focus-visible{background:#E6E6E6}
+.mv-row .pp svg{fill:currentColor;stroke:none}
+.mv-row .i-pause,.mon-vid.on .mv-row .i-play{display:none}.mon-vid.on .mv-row .i-pause{display:inline}
+#mvMute .x,#mvMute[aria-pressed=true] .wave{display:none}#mvMute[aria-pressed=true] .x{display:inline}
+#mvListBtn[aria-pressed=true]{background:rgba(255,255,255,.2)}
+.mv-side{position:absolute;right:28px;top:28px;bottom:calc(var(--k)*128px + 30px);width:calc(var(--k)*380px);box-sizing:border-box;display:flex;flex-direction:column;padding:calc(var(--k)*18px) calc(var(--k)*12px) calc(var(--k)*10px);
+  border-radius:calc(var(--k)*22px);background:rgba(9,9,11,.84);border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 70px rgba(0,0,0,.55);transform:translateX(40px)}
+.mv-side .vd-lbl{padding:0 calc(var(--k)*10px) calc(var(--k)*10px)}
+.mv-items{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.mv-items button{position:relative;display:grid;grid-template-columns:calc(var(--k)*112px) minmax(0,1fr);gap:calc(var(--k)*12px);align-items:center;width:100%;padding:calc(var(--k)*8px);border:0;border-radius:calc(var(--k)*12px);background:transparent;text-align:left}
+.mv-items button:hover,.mv-items button:focus-visible{background:rgba(255,255,255,.08);outline:0}
+.mv-items .th{aspect-ratio:16/9;border-radius:calc(var(--k)*8px);background:#1C1C1F center/cover no-repeat;display:grid;place-items:center}
+.mv-items .th svg{width:28%;fill:rgba(255,255,255,.55)}
+.mv-items .th.has svg{display:none}
+.mv-items b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:calc(var(--k)*16px);line-height:1.25}
+.mv-items small{display:block;margin-top:4px;font-size:calc(var(--k)*13px);color:#9A9A9A}
+.mv-items .on{background:rgba(255,255,255,.12)}
+.mv-items .on::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:2px;background:#FFFFFF}
+.mv-line{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.18)}
+.mv-line span{display:block;height:100%;width:100%;background:#FFFFFF;transform:scaleX(0);transform-origin:0 50%}
+/* zoomed in on the monitor: the controls are there (unless a playing video has been left alone for a moment) */
+body.screen-mode #monitor.active .mon-vid:not(.idle) .mv-top,body.screen-mode #monitor.active .mon-vid:not(.idle) .mv-ctl{opacity:1;pointer-events:auto}
+body.screen-mode #monitor.active .mon-vid:not(.idle) .mv-shade{opacity:1}
+body.screen-mode #monitor.active .mon-vid.list:not(.idle) .mv-side{opacity:1;pointer-events:auto;transform:none}
+body.screen-mode #monitor.active .mon-vid:not(.on) .mv-big{opacity:1;pointer-events:auto}
+body.screen-mode #monitor.active .mon-vid.list .mv-big{left:calc(50% - var(--k)*190px)}
+body.screen-mode #monitor.active .mon-vid:not(.list) .mv-top{right:60px}
+body.screen-mode #monitor.active .mon-vid .mv-line{opacity:0}
+body.screen-mode #monitor.active .mon-vid.idle{cursor:none}
+body.moving .mv-side{transition:none}
+/* shuffle songs */
+.vd-mini{display:inline-flex;align-items:center;gap:6px;height:calc(var(--k)*30px);padding:0 calc(var(--k)*12px);border-radius:calc(var(--k)*15px);border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#FFFFFF;font:600 calc(var(--k)*13px) var(--sans);letter-spacing:0;flex-shrink:0}
+.vd-mini svg{width:calc(var(--k)*14px);height:calc(var(--k)*14px);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vd-mini[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#000000}
+.vz-deck.is-embed .vd-mini{display:none}
+.ib.shuf[aria-pressed=true]{color:var(--lamp)}
+.ib.shuf[aria-pressed=true]::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--lamp)}
+.ib.shuf{position:relative}
+.ib.shuf:disabled{opacity:.35;cursor:default}
+
 /* the deck: zoom in on the monitor and a panel slides in on the right with the visuals and the songs.
    On the desk view it's gone and the monitor is all visualizer. (No backdrop blur: it would re-blur the moving visuals every frame.) */
 #monViz{--k:1;--dt:64px;--acc:#FFFFFF}
@@ -365,7 +438,8 @@ body:not(.screen-mode) .vz-sets .multi{animation-play-state:paused}
 .vz-sets button:hover{transform:scale(1.12)}
 .vz-sets button[aria-pressed=true]{border-color:#FFFFFF;box-shadow:0 0 0 2px #000 inset}
 .vd-q{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(var(--k)*16px) calc(var(--k)*12px) calc(var(--k)*12px)}
-.vd-q>.vd-lbl{padding:0 calc(var(--k)*10px) calc(var(--k)*10px)}
+.vd-q>.vd-lbl{padding:0 calc(var(--k)*10px) calc(var(--k)*10px);align-items:center}
+.vd-q>.vd-lbl .vd-ctx{flex:1;text-align:right}
 .vd-list{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
 .vd-list button{position:relative;display:grid;grid-template-columns:calc(var(--k)*46px) minmax(0,1fr) auto;gap:calc(var(--k)*12px);align-items:center;width:100%;padding:calc(var(--k)*7px) calc(var(--k)*10px);border:0;border-radius:calc(var(--k)*12px);background:transparent;color:#FFFFFF;text-align:left}
 .vd-list button:hover,.vd-list button:focus-visible{background:rgba(255,255,255,.07);outline:0}
@@ -499,6 +573,11 @@ body.screen-mode .screenbar{display:flex}
   #monitor .mon-embed iframe{width:50%;height:50%;transform:scale(2);transform-origin:0 0}
   /* phones: the deck is bigger so it can be read and tapped */
   #monViz{--k:1.75;--dt:24px}
+  #monVid{--k:1.7}
+  .mv-top{left:26px;top:22px}.mv-ctl{left:26px;right:26px;bottom:18px}
+  .mv-side{right:16px;top:16px;width:calc(var(--k)*330px)}
+  body.screen-mode #monitor.active .mon-vid.list .mv-top{display:none}
+  body.screen-mode #monitor.active .mon-vid.list .mv-big{left:calc(50% - var(--k)*165px)}
   .vz-deck{right:20px;bottom:20px}
   #monitor.club.embed .mon-embed{top:calc(24px + 1.75*196px + 1.75*54px);right:30px;bottom:30px;width:calc(1.75*420px - 20px)}
   body.screen-mode #monitor.active .vz-now{display:none}
@@ -591,6 +670,8 @@ body.in-room .room{opacity:1;pointer-events:auto;transition-delay:700ms}
 .vid video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .vid h3{margin:16px 0 4px;font-weight:300;font-size:30px}
 .vid .stats{color:var(--dust);font-size:15px}
+.vid .to-mon{margin-top:12px;height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--lamp);background:transparent;color:var(--lamp);font-size:15px;cursor:pointer}
+.vid .to-mon:hover{background:var(--lamp);color:#0D0B09}
 .vid .desc{margin-top:10px;color:var(--dust);font-size:16px;line-height:26px;white-space:pre-wrap}
 .vlist{display:flex;flex-direction:column;gap:8px}
 .vlist button{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border:1px solid transparent;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
@@ -658,7 +739,7 @@ body.intro .player{transform:translateY(110%)}
   .wall .mark{font-size:6cqw}
   .player{gap:10px 12px}
   .np{flex:1 1 160px}
-  .vol,.ctrl .ib.prev{display:none}
+  .vol,.ctrl .ib.prev,.ctrl .ib.shuf{display:none}
   .seek{order:3;flex-basis:100%}
 }
 @media (hover:none){
@@ -716,6 +797,26 @@ body.intro .player{transform:translateY(110%)}
         <span class="title">Midnight Drive, official video</span>
       </div>
       <div class="bar"><span></span></div>
+      <div class="mon-vid" id="monVid">
+        <video id="mvVideo" playsinline preload="metadata"></video>
+        <div class="mv-shade"></div>
+        <button class="mv-big" id="mvBig" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></button>
+        <div class="mv-top"><small>VIDEO <span id="mvCount"></span></small><b id="mvTitle"></b><i id="mvStats"></i></div>
+        <div class="mv-ctl" id="mvCtl">
+          <div class="mv-seek"><time id="mvCur">0:00</time><div class="mv-bar" id="mvBar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="buf" id="mvBuf"></span><span class="fill" id="mvFill"></span><i id="mvKnob"></i></div><time id="mvDur">0:00</time></div>
+          <div class="mv-row">
+            <button id="mvPrev" aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6z"/><path d="M6 6v12"/></svg></button>
+            <button id="mvPlay" class="pp" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5l13 7.5-13 7.5z"/><g class="i-pause"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></g></svg></button>
+            <button id="mvNext" aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6z"/><path d="M18 6v12"/></svg></button>
+            <span class="sp"></span>
+            <button id="mvMute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+            <button id="mvListBtn" aria-label="All videos" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+            <button id="mvFull" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          </div>
+        </div>
+        <aside class="mv-side" id="mvSide"><div class="vd-lbl"><span>VIDEOS</span></div><ol class="mv-items" id="mvItems"></ol></aside>
+        <div class="mv-line"><span id="mvLine"></span></div>
+      </div>
       <div class="mon-wip" aria-hidden="true">
         <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
         <div class="meta ml">IDK∗WTNT<span>status: work in progress</span></div>
@@ -755,7 +856,7 @@ body.intro .player{transform:translateY(110%)}
             <div class="vd-row vd-cols"><button class="vz-auto" data-col="auto" aria-pressed="true">Auto</button><span id="vzSets" class="vz-sets"></span></div>
           </div>
           <div class="vd-q">
-            <div class="vd-lbl"><span>UP NEXT</span><span class="vd-ctx" id="vzQctx"></span></div>
+            <div class="vd-lbl"><span>UP NEXT</span><span class="vd-ctx" id="vzQctx"></span><button class="vd-mini" data-shuf aria-pressed="false" title="Shuffle the songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button></div>
             <ol class="vd-list" id="vzList"></ol>
           </div>
         </div>
@@ -895,6 +996,7 @@ body.intro .player{transform:translateY(110%)}
   <audio id="audio" preload="metadata"></audio>
   <div class="np"><img id="cover" src="img/pour.jpg" alt=""><div><b id="trackTitle">numb.world</b><small id="trackArtist">idk∗wtnt</small></div></div>
   <div class="ctrl">
+    <button class="ib shuf" id="shufBtn" data-shuf aria-label="Shuffle songs" aria-pressed="false" title="Shuffle songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
     <button class="ib prev" id="prevBtn" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M18 6v12l-9-6z"/><path d="M6 6v12"/></svg></button>
     <button class="pp" id="playBtn" aria-label="Play">
       <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>
@@ -1102,7 +1204,7 @@ $('#backBtn').addEventListener('click', back);
 $('#screenBack').addEventListener('click', back);
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') back();
-  if (e.code === 'Space' && !/INPUT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); togglePlay(); }
+  if (e.code === 'Space' && !/INPUT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); if (monVideoOn()) mvToggle(); else togglePlay(); }
 });
 // screen glow when its hotspot is hovered
 document.querySelectorAll('[data-screen]').forEach(b => {
@@ -1167,6 +1269,7 @@ document.querySelector('[data-act="play"]').addEventListener('click', () => togg
    ========================================================= */
 const audio = $('#audio'), canvas = $('#wave'), ctx = canvas.getContext('2d');
 let idx = 0, playing = false, simT = 0, simTimer = null, peaks = [];
+let shuffleOn = false; try { shuffleOn = localStorage.getItem('idk-shuf') === '1'; } catch {}
 let vizSrc = null;   // what the monitor's visualizer is showing: 'spotify' | 'embed' | 'local'
 let SRC = 'local';            // 'local' = your uploads, 'spotify' = your Spotify library (owner only), 'embed' = Spotify's player on the monitor
 const SP = { pos:0, dur:0, paused:true, ts:0, id:'' };
@@ -1218,7 +1321,13 @@ function load(i, autoplay){
   syncLike(); markNowPlaying();
   draw(); if (autoplay) play(); else pause();
 }
-function tick(){ simT += .25; if (simT >= duration()) return load(idx+1, true); draw(); }
+// next song: the one after, or a random other one when shuffle is on
+function nextIdx(){
+  if (!shuffleOn || TRACKS.length < 3) return idx + 1;
+  let k; do { k = Math.floor(Math.random() * TRACKS.length); } while (k === idx);
+  return k;
+}
+function tick(){ simT += .25; if (simT >= duration()) return load(nextIdx(), true); draw(); }
 function play(){
   if (SRC === 'spotify'){ if (spPlayer) spPlayer.resume(); return; }
   if (SRC === 'embed'){ if (embedCtl) embedCtl.resume(); return; }
@@ -1260,9 +1369,9 @@ function seekTo(frac){
 }
 audio.addEventListener('timeupdate', () => { draw(); if (audio.currentTime > 5) countView(track().id); });
 audio.addEventListener('loadedmetadata', draw);
-audio.addEventListener('ended', () => load(idx+1, true));
+audio.addEventListener('ended', () => load(nextIdx(), true));
 $('#playBtn').addEventListener('click', togglePlay);
-$('#nextBtn').addEventListener('click', () => SRC === 'spotify' ? spPlayer && spPlayer.nextTrack() : SRC === 'embed' ? null : load(idx+1, playing));
+$('#nextBtn').addEventListener('click', () => SRC === 'spotify' ? spPlayer && spPlayer.nextTrack() : SRC === 'embed' ? null : load(nextIdx(), playing));
 $('#prevBtn').addEventListener('click', () => SRC === 'spotify' ? spPlayer && spPlayer.previousTrack() : SRC === 'embed' ? seekTo(0) : (position() > 3 ? seekTo(0) : load(idx-1, playing)));
 $('#vol').addEventListener('input', (e) => { audio.volume = e.target.value; if (spPlayer) spPlayer.setVolume(Number(e.target.value)); });
 $('#likeBtn').addEventListener('click', () => { if (SRC !== 'spotify') toggleLike(track()); });
@@ -1371,7 +1480,9 @@ function renderVideo(box, vids){
   const wrap = el('div', 'vid'), main = el('div'), side = el('div', 'vlist');
   const v = el('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata';
   const h = el('h3'), st = el('div', 'stats'), ds = el('div', 'desc');
-  main.append(v, h, st, ds);
+  const onMon = el('button', 'to-mon', 'Watch on the monitor');
+  onMon.addEventListener('click', () => { const id = cur && cur.id, t = v.currentTime || 0; v.pause(); back(); setTimeout(() => openVideos(id, true, t), reduce ? 0 : 700); });
+  main.append(v, h, st, onMon, ds);
   let cur = null;
   const show = (it, autoplay) => {
     cur = it; v.src = it.url; if (it.cover) v.poster = it.cover; else v.removeAttribute('poster');
@@ -1543,7 +1654,7 @@ $('#toLaptop').addEventListener('click', () => focusScreen('laptop'));
 // the two hotspots decide where to go based on what's available
 document.querySelector('[data-focus="laptop"]').addEventListener('click', () => focusScreen('laptop'));
 document.querySelector('[data-focus="monitor"]').addEventListener('click', () => {
-  if (embedItem || curApp || vizSrc) focusScreen('monitor'); else go('video');
+  if (embedItem || curApp || vizSrc || monVideoOn()) focusScreen('monitor'); else openVideos();
 });
 
 /* Spotify's player on the monitor, driven through its iFrame API so the bar at the bottom
@@ -1774,6 +1885,7 @@ function playApp(a){
   f.src = a.entry; f.title = a.title; f.allow = 'autoplay; fullscreen; gamepad';
   f.setAttribute('allowfullscreen', '');
   box.appendChild(f);
+  closeMonVideo();
   $('#monitor').classList.remove('embed', 'now', 'club'); $('#monitor').classList.add('app');
   if (window.Viz) Viz.play(false); vizSrc = null; clubLights(false);
   focusScreen('monitor');
@@ -1818,6 +1930,8 @@ async function playSpotify(body, meta, zoom){
     if (!spPlayer) throw new Error('Spotify player is still loading. Try again in a second.');
     await spPlayer.activateElement();
     await Promise.race([spReady, new Promise((_, no) => setTimeout(() => no(new Error('Spotify player did not start. Reload the page and try again.')), 8000))]);
+    // shuffle on: start a playlist or album from a random song, not always the first
+    if (shuffleOn && body.context_uri && !body.offset && meta && meta.count > 1 && /:(playlist|album):/.test(body.context_uri)) body = { ...body, offset: { position: Math.floor(Math.random() * Math.min(meta.count, 100)) } };
     let r = await spApi(`/me/player/play?device_id=${spDevice}`, { method:'PUT', body: JSON.stringify(body) });
     if (r.status === 404){
       await spApi('/me/player', { method:'PUT', body: JSON.stringify({ device_ids: [spDevice], play: false }) });
@@ -1827,6 +1941,7 @@ async function playSpotify(body, meta, zoom){
     if (!r.ok && r.status !== 204){ const d = await r.json().catch(() => ({})); throw new Error(d.error?.message ? 'Spotify said: ' + d.error.message : 'Spotify would not play that.'); }
     if (SRC === 'local'){ audio.pause(); clearInterval(simTimer); }
     SRC = 'spotify'; $('#likeBtn').disabled = true; resetEmbed();
+    spShuffle(shuffleOn); syncShuffle();
     $('#lpHint').textContent = 'Playing in full through the player below.';
     if (meta) showNow(meta, body, zoom);
   } catch (e) {
@@ -1891,6 +2006,8 @@ function drawNow(){
 }
 function onSpState(state){
   if (!state || SRC !== 'spotify') return;
+  // someone changed shuffle in the Spotify app: follow it (but not right after we set it ourselves)
+  if (typeof state.shuffle === 'boolean' && Date.now() - shufSetAt > 4000 && state.shuffle !== shuffleOn){ shuffleOn = state.shuffle; try { localStorage.setItem('idk-shuf', shuffleOn ? '1' : '0'); } catch {} syncShuffle(); }
   const t = state.track_window.current_track;
   Object.assign(SP, { pos: state.position / 1000, dur: state.duration / 1000, paused: state.paused, ts: Date.now(), id: t.id || t.uri, uri: t.uri });
   playing = !state.paused;
@@ -1927,12 +2044,132 @@ function vizShow(src, info){
   const first = !$('#monitor').classList.contains('club');
   vizSrc = src;
   const m = $('#monitor');
+  closeMonVideo();
   m.classList.remove('now', 'app'); if (src !== 'embed') m.classList.remove('embed');
   m.classList.add('club');
   if (first) vizKey = null;
   if (info) vizSong(info, first);
   if (srcChanged || first) renderDeck(); else markDeck();
 }
+/* ---------- shuffle songs (the button in the player bar and in the monitor's Up next) ----------
+   Your Spotify playlists: Spotify does the shuffling. Your own tracks: the next song is picked at random.
+   Visitors on Spotify's own player use the shuffle inside Spotify. */
+let shufSetAt = 0;
+function spShuffle(on){
+  if (SRC !== 'spotify' || !spDevice) return;
+  shufSetAt = Date.now();
+  spApi(`/me/player/shuffle?state=${on ? 'true' : 'false'}&device_id=${spDevice}`, { method:'PUT' }).catch(() => {});
+}
+function syncShuffle(){
+  document.querySelectorAll('[data-shuf]').forEach(b => { b.setAttribute('aria-pressed', String(shuffleOn)); b.disabled = SRC === 'embed';
+    b.title = SRC === 'embed' ? "Use the shuffle inside Spotify's player" : shuffleOn ? 'Shuffle is on' : 'Shuffle the songs'; });
+}
+document.querySelectorAll('[data-shuf]').forEach(b => b.addEventListener('click', () => {
+  shuffleOn = !shuffleOn; try { localStorage.setItem('idk-shuf', shuffleOn ? '1' : '0'); } catch {}
+  spShuffle(shuffleOn); syncShuffle();
+}));
+syncShuffle();
+
+/* ---------- videos on the monitor ---------- */
+let VIDS = [], vidIdx = -1, mvIdleT = 0;
+const mvEl = $('#mvVideo'), monVid = $('#monVid');
+function monVideoOn(){ return $('#monitor').classList.contains('video'); }
+function closeMonVideo(){ if (!monVideoOn()) return; $('#mvVideo').pause(); $('#monitor').classList.remove('video'); }
+function stopMusicForVideo(){
+  if (SRC === 'local' && playing) pause();
+  if (SRC === 'spotify' && spPlayer && !SP.paused) spPlayer.pause();
+  if (embedCtl) embedCtl.pause();
+  if (window.Viz) Viz.play(false); clubLights(false);
+}
+// open the monitor's video player: on a given video (or the first), playing or waiting with the list open
+async function openVideos(id, autoplay, at){
+  const items = await library(); ITEMS = items; VIDS = items.filter(i => i.type === 'video');
+  if (!VIDS.length){ go('video'); return; }
+  const m = $('#monitor');
+  if (curApp){ $('#monApp').innerHTML = ''; curApp = null; }
+  m.classList.remove('embed', 'now', 'club', 'app'); m.classList.add('video');
+  vizSrc = null; stopMusicForVideo();
+  renderVidList();
+  const n = Math.max(0, VIDS.findIndex(v => v.id === id));
+  if (vidIdx !== n || !mvEl.currentSrc) mvLoad(n, !!autoplay, at); else if (autoplay) mvEl.play().catch(() => {});
+  monVid.classList.toggle('list', !autoplay);
+  $('#mvListBtn').setAttribute('aria-pressed', String(!autoplay));
+  focusScreen('monitor');
+}
+function renderVidList(){
+  const ol = $('#mvItems'); ol.innerHTML = '';
+  VIDS.forEach((it, i) => {
+    const li = document.createElement('li'), b = document.createElement('button'); b.dataset.i = String(i);
+    const th = el('span', 'th'); th.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>';
+    if (it.cover){ th.style.backgroundImage = `url("${it.cover}")`; th.classList.add('has'); }
+    const t = el('span'); t.append(el('b', null, it.title), el('small', null, plural(it.views, 'view')));
+    b.append(th, t); b.addEventListener('click', () => { if (i === vidIdx) mvToggle(); else mvLoad(i, true); });
+    li.appendChild(b); ol.appendChild(li);
+  });
+  $('#mvPrev').disabled = $('#mvNext').disabled = VIDS.length < 2;
+}
+function mvLoad(i, autoplay, at){
+  vidIdx = (i + VIDS.length) % VIDS.length; const it = VIDS[vidIdx];
+  mvEl.src = it.url; if (it.cover) mvEl.poster = it.cover; else mvEl.removeAttribute('poster');
+  if (at > 0) mvEl.addEventListener('loadedmetadata', () => { try { mvEl.currentTime = at; } catch {} }, { once:true });
+  $('#mvTitle').textContent = it.title; $('#mvCount').textContent = VIDS.length > 1 ? `${vidIdx + 1} / ${VIDS.length}` : '';
+  $('#mvStats').textContent = `${plural(it.views, 'view')} · ${plural(it.likes, 'like')}`;
+  document.querySelectorAll('#mvItems button').forEach(b => b.classList.toggle('on', +b.dataset.i === vidIdx));
+  mvDraw();
+  if (autoplay) mvEl.play().catch(() => {});
+}
+function mvToggle(){ if (mvEl.paused) mvEl.play().catch(() => {}); else mvEl.pause(); }
+function mvDraw(){
+  const d = mvEl.duration || 0, t = mvEl.currentTime || 0, f = d ? Math.min(1, t / d) : 0;
+  $('#mvFill').style.transform = $('#mvLine').style.transform = `scaleX(${f.toFixed(4)})`;
+  $('#mvKnob').style.left = (f * 100).toFixed(2) + '%';
+  let buf = 0; try { if (d && mvEl.buffered.length) buf = mvEl.buffered.end(mvEl.buffered.length - 1) / d; } catch {}
+  $('#mvBuf').style.transform = `scaleX(${Math.min(1, buf).toFixed(4)})`;
+  $('#mvCur').textContent = fmt(t); $('#mvDur').textContent = fmt(d);
+  $('#mvBar').setAttribute('aria-valuenow', String(Math.round(f * 100)));
+}
+// the controls step back while a video plays, and return when you move
+function mvWake(){
+  monVid.classList.remove('idle'); clearTimeout(mvIdleT);
+  if (!mvEl.paused) mvIdleT = setTimeout(() => { if (!mvEl.paused && !monVid.matches(':focus-within')) monVid.classList.add('idle'); }, 2800);
+}
+['pointermove', 'pointerdown', 'keydown'].forEach(ev => monVid.addEventListener(ev, mvWake));
+// a mouse click doesn't leave a button focused, so Space keeps meaning play/pause and the controls can step back
+monVid.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
+mvEl.addEventListener('play', () => {
+  stopMusicForVideo(); monVid.classList.add('on'); monVid.classList.remove('list'); $('#mvListBtn').setAttribute('aria-pressed', 'false');
+  $('#mvPlay').setAttribute('aria-label', 'Pause'); mvWake();
+});
+mvEl.addEventListener('pause', () => { monVid.classList.remove('on', 'idle'); $('#mvPlay').setAttribute('aria-label', 'Play'); clearTimeout(mvIdleT); });
+['timeupdate', 'durationchange', 'progress', 'seeked', 'loadedmetadata'].forEach(ev => mvEl.addEventListener(ev, mvDraw));
+mvEl.addEventListener('timeupdate', () => { const it = VIDS[vidIdx]; if (it && mvEl.currentTime > 5) countView(it.id); });
+mvEl.addEventListener('ended', () => {
+  if (vidIdx < VIDS.length - 1) mvLoad(vidIdx + 1, true);
+  else { monVid.classList.add('list'); $('#mvListBtn').setAttribute('aria-pressed', 'true'); }
+});
+mvEl.addEventListener('click', mvToggle);
+$('#mvBig').addEventListener('click', mvToggle); $('#mvPlay').addEventListener('click', mvToggle);
+$('#mvPrev').addEventListener('click', () => (mvEl.currentTime > 3 ? (mvEl.currentTime = 0) : mvLoad(vidIdx - 1, true)));
+$('#mvNext').addEventListener('click', () => mvLoad(vidIdx + 1, true));
+$('#mvMute').addEventListener('click', () => { mvEl.muted = !mvEl.muted; $('#mvMute').setAttribute('aria-pressed', String(mvEl.muted)); $('#mvMute').setAttribute('aria-label', mvEl.muted ? 'Unmute' : 'Mute'); });
+$('#mvListBtn').addEventListener('click', () => { const on = !monVid.classList.contains('list'); monVid.classList.toggle('list', on); $('#mvListBtn').setAttribute('aria-pressed', String(on)); });
+$('#mvFull').addEventListener('click', () => { const f = mvEl.requestFullscreen || mvEl.webkitRequestFullscreen || mvEl.webkitEnterFullscreen; if (f) try { f.call(mvEl); } catch {} });
+{ // drag or click the bar to seek (offsetX is measured on the tilted screen itself, so it stays accurate)
+  const bar = $('#mvBar'); let drag = false;
+  const seek = (e) => { if (mvEl.duration) mvEl.currentTime = Math.max(0, Math.min(1, e.offsetX / bar.offsetWidth)) * mvEl.duration; };
+  bar.addEventListener('pointerdown', (e) => { drag = true; try { bar.setPointerCapture(e.pointerId); } catch {} seek(e); });
+  bar.addEventListener('pointermove', (e) => { if (drag && e.target === bar) seek(e); });
+  ['pointerup', 'pointercancel'].forEach(ev => bar.addEventListener(ev, () => { drag = false; }));
+  bar.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); mvEl.currentTime = Math.max(0, Math.min(mvEl.duration || 0, mvEl.currentTime + (e.key === 'ArrowRight' ? 5 : -5))); } });
+}
+addEventListener('keydown', (e) => {
+  if (!monVideoOn() || inRoom !== 'screen-monitor' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target === $('#mvBar')) return;
+  if (e.key === 'ArrowRight') mvEl.currentTime = Math.min(mvEl.duration || 0, mvEl.currentTime + 5);
+  if (e.key === 'ArrowLeft') mvEl.currentTime = Math.max(0, mvEl.currentTime - 5);
+  if (e.key === 'f' || e.key === 'F') $('#mvFull').click();
+  if (e.key === 'm' || e.key === 'M') $('#mvMute').click();
+});
+
 /* the deck's song list: your Spotify playlist, your own tracks, or (for visitors) Spotify's own player sits there */
 let nowTracks = [];
 function deckRows(){
