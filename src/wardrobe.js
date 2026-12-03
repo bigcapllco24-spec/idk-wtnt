@@ -27,9 +27,21 @@ function shadowTex(){
   g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
 }
 
+// the stage's backdrop, painted into the scene so the canvas can be opaque
+function backdrop(on){
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const r = g.createRadialGradient(128, 100, 10, 128, 128, 190);
+  (on ? [[0, '#EFE8DB'], [.55, '#CFC6B6'], [1, '#A79E8E']] : [[0, '#2A2A34'], [.6, '#15151B'], [1, '#0A0A0D']]).forEach(([t, col]) => r.addColorStop(t, col));
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 export function mount(host, opts = {}){
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  // Kept light on purpose: an opaque canvas (the page behind it never has to be re-blended), plain materials,
+  // and a lower resolution while the piece is moving that sharpens again once it rests.
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const DPR = Math.min(devicePixelRatio || 1, 1.75), MOVING = Math.min(DPR, 1);
+  let ratio = DPR; renderer.setPixelRatio(ratio);
+  const setRatio = (r) => { if (r === ratio) return; ratio = r; renderer.setPixelRatio(r); const w = host.clientWidth || 1, h = host.clientHeight || 1; renderer.setSize(w, h, false); };
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   host.appendChild(renderer.domElement); renderer.domElement.setAttribute('aria-hidden', 'true');
 
@@ -48,14 +60,20 @@ export function mount(host, opts = {}){
   ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.rotateSpeed = .8;
   ctl.minPolarAngle = Math.PI * .2; ctl.maxPolarAngle = Math.PI * .62;
   ctl.autoRotate = !opts.still; ctl.autoRotateSpeed = 1.1;
-  let idleT = 0;
-  ctl.addEventListener('start', () => { ctl.autoRotate = false; clearTimeout(idleT); });
-  ctl.addEventListener('end', () => { clearTimeout(idleT); if (!opts.still && S.spin) idleT = setTimeout(() => { ctl.autoRotate = true; kick(); }, 4000); });
+  let idleT = 0, dragging = false;
+  ctl.addEventListener('start', () => { dragging = true; ctl.autoRotate = false; clearTimeout(idleT); kick(); });
+  ctl.addEventListener('end', () => { dragging = false; clearTimeout(idleT); kick(); if (!opts.still && S.spin) idleT = setTimeout(() => { ctl.autoRotate = true; kick(); }, 4000); });
   ctl.addEventListener('change', () => kick());
 
   const S = { spin: !opts.still, alive: true, raf: 0, until: 0, home: null, model: null, size: 1 };
-  function render(){ S.raf = 0; if (!S.alive) return; ctl.update(); renderer.render(scene, cam); if (ctl.autoRotate || performance.now() < S.until) S.raf = requestAnimationFrame(render); }
-  function kick(ms = 900){ S.until = Math.max(S.until, performance.now() + ms); if (!S.raf && S.alive) S.raf = requestAnimationFrame(render); }
+  function render(){
+    S.raf = 0; if (!S.alive) return;
+    const busy = ctl.autoRotate || dragging || performance.now() < S.until;
+    setRatio(busy ? MOVING : DPR);                       // sharp only when it has come to rest
+    ctl.update(); renderer.render(scene, cam);
+    if (busy) S.raf = requestAnimationFrame(render);
+  }
+  function kick(ms = 500){ S.until = Math.max(S.until, performance.now() + ms); if (!S.raf && S.alive) S.raf = requestAnimationFrame(render); }
   function size(){ const w = host.clientWidth || 1, h = host.clientHeight || 1; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); frame(false); kick(); }
   const ro = new ResizeObserver(size); ro.observe(host);
 
@@ -74,7 +92,8 @@ export function mount(host, opts = {}){
     key.color.set(on ? 0xfff1dc : 0x9fb6ff); key.intensity = on ? 2.6 : 1.1;
     rim.color.set(on ? 0xffd9a8 : 0x6fd3e8); rim.intensity = on ? 3.2 : 4.2;
     fill.color.set(on ? 0xffffff : 0x8a5cff); fill.intensity = on ? .9 : .7;
-    scene.environmentIntensity = on ? 1 : .45; renderer.toneMappingExposure = on ? 1.15 : 1; kick();
+    scene.environmentIntensity = on ? 1 : .45; renderer.toneMappingExposure = on ? 1.15 : 1;
+    if (scene.background) scene.background.dispose(); scene.background = backdrop(on); kick();
   }
   lights(opts.lit !== false);
 
@@ -85,18 +104,19 @@ export function mount(host, opts = {}){
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(url, (g) => {
       if (!S.alive) return;
       const m = g.scene;
-      m.traverse(o => {
-        if (!o.isMesh) return;
-        [].concat(o.material).forEach(mat => {
-          const n = mat.name || '';
-          if (/canvas/i.test(n)){ mat.color.setRGB(.03, .03, .034); mat.roughness = .9; mat.bumpMap = bump; mat.bumpScale = 1.6;
-            if ('sheen' in mat){ mat.sheen = 1; mat.sheenColor.setRGB(.16, .16, .18); mat.sheenRoughness = .55; } }   // a little fuzz on the edges, not a white glow
-          else if (/lining/i.test(n)){ mat.color.setRGB(.075, .075, .085); mat.roughness = .8; }
-          else if (/thread/i.test(n)){ mat.color.setRGB(.42, .42, .44); mat.roughness = .7; }
-          else if (/brass/i.test(n)){ mat.roughness = .32; mat.envMapIntensity = 1.6; }
-          mat.needsUpdate = true;
-        });
-      });
+      // plain standard materials (the exported ones carry sheen and are two-sided, which costs a lot per pixel)
+      const made = {};
+      const plain = (src) => {
+        const n = src.name || 'm'; if (made[n]) return made[n];
+        const mat = new THREE.MeshStandardMaterial({ name: n, color: src.color, roughness: src.roughness, metalness: src.metalness, side: THREE.FrontSide });
+        if (/canvas/i.test(n)){ mat.color.setRGB(.034, .034, .038); mat.roughness = .9; mat.bumpMap = bump; mat.bumpScale = 1.6; }
+        else if (/lining/i.test(n)){ mat.color.setRGB(.075, .075, .085); mat.roughness = .8; }
+        else if (/thread/i.test(n)){ mat.color.setRGB(.42, .42, .44); mat.roughness = .7; mat.side = THREE.DoubleSide; }
+        else if (/brass/i.test(n)){ mat.roughness = .32; mat.envMapIntensity = 1.6; mat.side = THREE.DoubleSide; }
+        else mat.side = THREE.DoubleSide;
+        return (made[n] = mat);
+      };
+      m.traverse(o => { if (o.isMesh){ const old = o.material; o.material = plain(old); old.dispose(); o.frustumCulled = false; } });
       const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
       m.position.sub(c); S.size = s.y; S.model = m; pivot.add(m);
       shadow.position.y = -s.y / 2 - .28 * s.y; shadow.scale.set(s.x * 1.5, s.x * 1.5, 1);   // it hangs in the air, so its shadow sits well below
