@@ -70,8 +70,9 @@ export function mount(host, opts = {}){
     S.raf = 0; if (!S.alive) return;
     const busy = ctl.autoRotate || dragging || performance.now() < S.until;
     setRatio(busy ? MOVING : DPR);                       // sharp only when it has come to rest
-    ctl.update(); renderer.render(scene, cam);
-    if (busy) S.raf = requestAnimationFrame(render);
+    ctl.update();                                        // this can fire 'change', which calls kick() and books the next frame itself
+    renderer.render(scene, cam);
+    if (busy && !S.raf) S.raf = requestAnimationFrame(render);   // only one loop, ever (booking a second one here made them multiply while dragging)
   }
   function kick(ms = 500){ S.until = Math.max(S.until, performance.now() + ms); if (!S.raf && S.alive) S.raf = requestAnimationFrame(render); }
   function size(){ const w = host.clientWidth || 1, h = host.clientHeight || 1; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); frame(false); kick(); }
