@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hooded poncho · idk∗wtnt</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+/* A page with only the 3D piece on it: no desk, no player, nothing else for the browser to draw. */
+html,body{margin:0;height:100%;background:#CFC6B6;color:#2A241E;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+body.dark{background:#15151B;color:#F1EADF}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+.top{position:fixed;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2;pointer-events:none}
+.top b{font-weight:600;font-size:18px}.top small{display:block;font-size:13px;opacity:.65;margin-top:2px}
+.bar{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px;z-index:2;pointer-events:none;flex-wrap:wrap;padding:0 12px}
+button,a.btn{pointer-events:auto;height:42px;padding:0 16px;border-radius:21px;border:1.5px solid currentColor;background:rgba(241,234,223,.85);color:#2A241E;font:15px system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+body.dark button,body.dark a.btn{background:rgba(20,20,26,.8);color:#F1EADF}
+button[aria-pressed=true]{background:#2A241E;color:#F1EADF}
+body.dark button[aria-pressed=true]{background:#F1EADF;color:#15151B}
+#status{position:fixed;inset:0;display:grid;place-items:center;font-size:16px;pointer-events:none;z-index:1}
+#status[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="status" role="status">Loading the model…</div>
+<div class="top"><div><b id="title">Hooded poncho</b><small>drag to turn · scroll to zoom</small></div><a class="btn" href="/#tees">← Wardrobe</a></div>
+<div class="bar"><button data-k="front">Front</button><button data-k="back">Back</button><button data-k="spin" aria-pressed="false">Spin</button><button data-k="lights" aria-pressed="true">Lights</button><button data-k="reset">Reset</button></div>
+<script type="module">
+import { mount } from './wardrobe.js';
+const q = new URLSearchParams(location.search);
+// only models that live on this site can be opened here
+let model = q.get('m') || 'models/poncho.glb';
+try { if (new URL(model, location.href).origin !== location.origin) model = 'models/poncho.glb'; } catch { model = 'models/poncho.glb'; }
+const title = (q.get('t') || 'Hooded poncho').slice(0, 80);
+document.getElementById('title').textContent = title; document.title = title + ' · idk∗wtnt';
+let lit = q.get('dark') !== '1'; document.body.classList.toggle('dark', !lit);
+const status = document.getElementById('status');
+let view;
+try {
+  view = mount(document.getElementById('stage'), { still: true, lit });
+  view.load(model, (ok) => { status.hidden = ok; if (!ok) status.textContent = "This piece couldn't load."; });
+} catch { status.textContent = "3D isn't available in this browser."; }
+document.querySelector('.bar').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !view) return; const k = b.dataset.k;
+  if (k === 'spin'){ const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); view.spin(on); }
+  else if (k === 'lights'){ lit = !lit; b.setAttribute('aria-pressed', String(lit)); document.body.classList.toggle('dark', !lit); view.lights(lit); }
+  else if (k === 'reset') view.reset(); else view.look(k);
+});
+</script>
+</body>
+</html>

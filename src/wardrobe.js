@@ -38,7 +38,7 @@ function backdrop(on){
 export function mount(host, opts = {}){
   // Kept light on purpose: an opaque canvas (the page behind it never has to be re-blended), plain materials,
   // and a lower resolution while the piece is moving that sharpens again once it rests.
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });   // no powerPreference: asking for the big GPU makes some MacBooks stall while they switch
   const DPR = Math.min(devicePixelRatio || 1, 1.75), MOVING = Math.min(DPR, 1);
   let ratio = DPR; renderer.setPixelRatio(ratio);
   const setRatio = (r) => { if (r === ratio) return; ratio = r; renderer.setPixelRatio(r); const w = host.clientWidth || 1, h = host.clientHeight || 1; renderer.setSize(w, h, false); };
