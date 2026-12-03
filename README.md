@@ -84,3 +84,7 @@ npx esbuild src/wardrobe.js --bundle --minify --format=esm --outfile=public/ward
 ```
 
 Pieces are listed in `WARDROBE` in `public/index.html`, with their models in `public/models/` (`.glb`, meshopt-compressed with `gltf-transform optimize --compress meshopt --prune-attributes false`). A `.glb` uploaded in the dashboard as a tee is added to the rack automatically. The poncho was exported from `canvas_coat.blend` at frame 50 of its cloth simulation, garment only.
+
+## 3D speed test
+
+`/3d-test.html` times the wardrobe's 3D drawing in several set-ups (plain model, shading, the weave texture, full resolution, resolution switching, and the real viewer while you drag it) and writes a report to copy. Source `src/perf.js`; rebuild with `npx esbuild src/perf.js --bundle --minify --format=esm --outfile=public/3d-test.js`.
