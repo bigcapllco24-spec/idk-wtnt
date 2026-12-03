@@ -73,3 +73,14 @@ Ask the team for a build that runs on its own: Capcade games talk to the Capcade
 npm install
 npm run dev        # http://localhost:8788, admin password: localpass
 ```
+
+## Wardrobe (3D clothes)
+
+The Wardrobe room shows clothes as 3D models with three.js. The viewer's source is `src/wardrobe.js`; the site loads the bundled `public/wardrobe.js` only when the room opens. Rebuild it after editing:
+
+```
+npm i three esbuild
+npx esbuild src/wardrobe.js --bundle --minify --format=esm --outfile=public/wardrobe.js
+```
+
+Pieces are listed in `WARDROBE` in `public/index.html`, with their models in `public/models/` (`.glb`, meshopt-compressed with `gltf-transform optimize --compress meshopt --prune-attributes false`). A `.glb` uploaded in the dashboard as a tee is added to the rack automatically. The poncho was exported from `canvas_coat.blend` at frame 50 of its cloth simulation, garment only.

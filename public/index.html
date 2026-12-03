@@ -667,6 +667,34 @@ body.in-room .room{opacity:1;pointer-events:auto;transition-delay:700ms}
 .room p{margin:0;font-size:18px;line-height:28px;color:var(--dust);max-width:52ch}
 .room-body{width:100%;margin-top:8px}
 .empty{color:var(--dim);font-size:16px;padding:24px 0}
+/* wardrobe */
+.wd{width:100%;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.wd-stage{position:relative;height:min(64vh,700px);min-height:400px;border-radius:22px 30px 18px 26px / 26px 18px 30px 22px;border:2px solid var(--paper);overflow:hidden;overflow:clip;
+  background:radial-gradient(ellipse at 50% 38%,#EFE8DB 0,#CFC6B6 55%,#A79E8E 100%);transition:background .6s ease;touch-action:none}
+body.lights-off .wd-stage{background:radial-gradient(ellipse at 50% 38%,#2A2A34 0,#15151B 60%,#0A0A0D 100%);border-color:#8E8E99}
+.wd-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.wd-stage canvas:active{cursor:grabbing}
+.wd-status[hidden]{display:none}
+.wd-status{position:absolute;inset:0;display:grid;place-items:center;font:16px 'Special Elite',var(--mono);color:#3A342D;pointer-events:none;z-index:1}
+body.lights-off .wd-status{color:#C9C9D2}
+.wd-hint{position:absolute;left:18px;top:14px;font:13px 'Special Elite',var(--mono);color:rgba(42,36,30,.6);pointer-events:none;z-index:1}
+body.lights-off .wd-hint{color:rgba(255,255,255,.5)}
+.wd-ctl{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;z-index:2;pointer-events:none}
+.wd-ctl button{pointer-events:auto;height:40px;padding:0 16px;border-radius:20px;border:1.5px solid #2A241E;background:rgba(241,234,223,.85);color:#2A241E;font:15px var(--sans);cursor:pointer}
+.wd-ctl button[aria-pressed=true]{background:#2A241E;color:#F1EADF}
+body.lights-off .wd-ctl button{border-color:#D8D8E0;background:rgba(20,20,26,.8);color:#F1EADF}
+body.lights-off .wd-ctl button[aria-pressed=true]{background:#F1EADF;color:#15151B}
+.wd-info{padding:26px 26px 22px;border:2px solid var(--paper);border-radius:26px 18px 30px 22px / 22px 30px 18px 26px;box-shadow:4px 5px 0 rgba(241,234,223,.25);display:flex;flex-direction:column;gap:12px;align-self:start}
+.wd-info small{font:14px 'Special Elite',var(--mono);letter-spacing:.14em;color:var(--dust)}
+.wd-info h3{margin:0;font:700 38px/1.05 'Cabin Sketch',var(--sans)}
+.wd-info p{font-size:16px;line-height:24px;max-width:none}
+.wd-info ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.wd-info li{padding-left:16px;border-left:2px dashed var(--dim);font:16px/22px 'Special Elite',var(--mono);color:var(--paper)}
+.wd-rack{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.wd-rack:empty{display:none}
+.wd-rack button{height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--paper);background:transparent;color:var(--paper);font:15px var(--sans);cursor:pointer}
+.wd-rack button[aria-pressed=true]{background:var(--paper);color:var(--night)}
+@media (max-width:820px){.wd{grid-template-columns:1fr}.wd-stage{height:62vh;min-height:360px}}
 /* tracklist */
 .tl{width:100%;display:flex;flex-direction:column}
 .tl button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:16px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
@@ -1074,7 +1102,7 @@ const ROOMS = {
   sound:   ['Sound',   'Every release, with the full player and the pads from the keys.'],
   art:     ['Art',     'Paintings, sketches and zines, laid out on the desk from above.'],
   photos:  ['Photos',  'Rolls and contact sheets, seen through the webcam.'],
-  tees:    ['Tees',    'The clothes rack, with every tee 3D scanned so you can turn it around.'],
+  tees:    ['Wardrobe', 'Clothes I design, in 3D. Drag a piece to turn it around.'],
   misc:    ['Misc',    'The figures, toys and odd things on the desk, and where they came from.'],
   archive: ['Archive', 'Everything on the site in one list, newest first.'],
   about:   ['About',   'What this desk is.'],
@@ -1218,6 +1246,7 @@ function go(room){
 function back(){
   if (!inRoom) return;
   const was = inRoom; inRoom = null; camMove();
+  if (was === 'tees' && wdView){ wdView.dispose(); wdView = null; }
   if (String(was).startsWith('screen')){
     body.classList.remove('screen-mode');
     document.querySelectorAll('.screen.active').forEach(e => { e.classList.remove('active'); e.setAttribute('aria-hidden', 'true'); });
@@ -1289,6 +1318,7 @@ function loadDark(){
 }
 addEventListener('load', () => setTimeout(loadDark, 2500));
 function setLights(on){
+  if (wdView) wdView.lights(on);
   if (!on){ drawFx(); loadDark(); }
   body.classList.toggle('lights-off', !on);
   $('#lampLabel').textContent = on ? 'Lights off' : 'Lights on';
@@ -1477,7 +1507,7 @@ library().then(items => {
 /* ---------- rooms ---------- */
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const COMING = { tees:true, misc:true };
+const COMING = { misc:true };
 
 async function renderRoom(room){
   const box = $('#roomBody'); box.innerHTML = '';
@@ -1489,6 +1519,48 @@ async function renderRoom(room){
   if (room === 'video') return renderVideo(box, items.filter(i => i.type === 'video'));
   if (room === 'photos' || room === 'art') return renderGrid(box, items.filter(i => i.type === (room === 'art' ? 'art' : 'photo')));
   if (room === 'archive') return renderArchive(box, items);
+  if (room === 'tees') return renderWardrobe(box, items.filter(i => i.type === 'tee' && /gltf|\.glb($|\?)/i.test((i.fileType || '') + ' ' + (i.url || ''))));
+}
+
+/* ---------- the wardrobe: my clothes as 3D models (three.js, loaded only when this room opens) ----------
+   The pieces built into the site are listed here; a .glb uploaded in the dashboard as a "tee" joins the rack too. */
+const WARDROBE = [
+  { id:'poncho', title:'Hooded poncho', tag:'WIP 001', model:'models/poncho.glb',
+    note:'Designed and draped in Blender, cloth simulation and all.',
+    specs:['Black duck canvas shell', 'Jersey lining', 'Brass buttons, cord loops', 'Patch pocket, turned cuffs'] },
+];
+let wdView = null;
+function renderWardrobe(box, uploads){
+  if (wdView){ wdView.dispose(); wdView = null; }
+  const pieces = WARDROBE.concat(uploads.map(u => ({ id:u.id, title:u.title, tag:'', model:u.url, note:u.description || '', specs:[] })));
+  const wrap = el('div', 'wd');
+  wrap.innerHTML = `<div class="wd-stage" id="wdStage"><div class="wd-status" id="wdStatus" role="status">Loading the model…</div>
+      <div class="wd-hint">drag to turn · scroll to zoom</div>
+      <div class="wd-ctl"><button data-wd="front">Front</button><button data-wd="back">Back</button><button data-wd="spin" aria-pressed="true">Spin</button><button data-wd="reset">Reset</button></div></div>
+    <aside class="wd-info"><small id="wdTag"></small><h3 id="wdTitle"></h3><p id="wdNote"></p><ul id="wdSpecs"></ul><div class="wd-rack" id="wdRack"></div></aside>`;
+  box.appendChild(wrap);
+  const show = (pc) => {
+    $('#wdTag').textContent = pc.tag || 'WARDROBE'; $('#wdTitle').textContent = pc.title; $('#wdNote').textContent = pc.note || '';
+    const ul = $('#wdSpecs'); ul.innerHTML = ''; (pc.specs || []).forEach(t => ul.appendChild(el('li', null, t)));
+    document.querySelectorAll('#wdRack button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === pc.id)));
+    const st = $('#wdStatus'); st.textContent = 'Loading the model…'; st.hidden = false;
+    if (wdView) wdView.load(pc.model, (ok) => { st.hidden = ok; if (!ok) st.textContent = "This piece couldn't load. Try again in a moment."; });
+  };
+  if (pieces.length > 1) pieces.forEach(pc => { const b = el('button', null, pc.title); b.dataset.id = pc.id; b.addEventListener('click', () => show(pc)); $('#wdRack').appendChild(b); });
+  wrap.querySelector('.wd-ctl').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !wdView) return;
+    const k = b.dataset.wd;
+    if (k === 'spin'){ const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); wdView.spin(on); }
+    else if (k === 'reset') wdView.reset(); else wdView.look(k);
+  });
+  $('#wdTitle').textContent = pieces[0].title;
+  import('./wardrobe.js').then(m => {
+    if (inRoom !== 'tees' || !document.body.contains(wrap)) return;
+    wdView = m.mount($('#wdStage'), { still: reduce, lit: !body.classList.contains('lights-off') });
+    if (reduce) wrap.querySelector('[data-wd="spin"]').setAttribute('aria-pressed', 'false');
+    show(pieces[0]);
+  }).catch(() => { $('#wdStatus').textContent = "3D isn't available in this browser."; });
+  show(pieces[0]);
 }
 
 function markNowPlaying(){
