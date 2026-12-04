@@ -63,6 +63,9 @@ body.inside .now,body.inside #dock,body.inside .hint,body.inside .top{opacity:0;
 body.inside #back{opacity:1;pointer-events:auto}
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;padding:10px 18px;background:var(--ink);color:var(--paper);border-radius:20px;transition:.3s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* inside the laptop: the desk has the lamp and the way back, so those pills go */
+body.embed .right{display:none}
+body.embed .top{left:56px;top:44px}
 @media (max-width:760px){
   #time{font-size:64px}.top{left:20px;top:20px}.right{right:16px;top:16px}
   .now{bottom:118px}#hoverName{font-size:38px}#dock{gap:14px;bottom:36px;overflow-x:auto;justify-content:flex-start;padding:0 20px}

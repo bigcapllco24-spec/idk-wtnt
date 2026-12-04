@@ -18,8 +18,14 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------------------------------------------------------------- look
 const INK = { on: new THREE.Color('#171512'), off: new THREE.Color('#EDEAE4') };
 const PAPER = { on: new THREE.Color('#F4F1EA'), off: new THREE.Color('#0B0D14') };
-let dark = new URLSearchParams(location.search).get('dark') === '1';
-try { if (localStorage.getItem('idk-world-dark') === '1') dark = true; } catch {}
+const QS = new URLSearchParams(location.search);
+// embed: living inside the laptop on the desk. The desk owns the lamp and the music; the world asks it.
+const EMBED = QS.has('embed');
+let dark = QS.get('dark') === '1';
+if (!EMBED) try { if (localStorage.getItem('idk-world-dark') === '1') dark = true; } catch {}
+if (EMBED) document.body.classList.add('embed');
+const toDesk = (m) => { if (EMBED) parent.postMessage({ src: 'idk-world', ...m }, location.origin); };
+const music = { playing: false, id: null };     // what the desk's player is doing (embed)
 const U = { uInk: { value: new THREE.Color() }, uPaper: { value: new THREE.Color() }, uLight: { value: new THREE.Vector3(.5, .8, .6).normalize() }, uPx: { value: 1 }, uT: { value: 0 }, uDark: { value: 0 } };
 
 // pencil shading: how lit a surface is decides how many layers of hatching it gets, drawn in screen space
@@ -214,7 +220,7 @@ function applyLamp(){
   outlineMat.color.set(dark ? '#D9D3C6' : INK.on);
   document.body.classList.toggle('dark', dark);
   $('#lamp').setAttribute('aria-pressed', String(!dark)); $('#lamp b').textContent = dark ? 'lamp off' : 'lamp on';
-  try { localStorage.setItem('idk-world-dark', dark ? '1' : '0'); } catch {}
+  if (!EMBED) try { localStorage.setItem('idk-world-dark', dark ? '1' : '0'); } catch {}
   kick();
 }
 
@@ -251,14 +257,17 @@ function loadPoncho(){
 const audio = new Audio(); audio.preload = 'none';
 const video = document.createElement('video'); video.playsInline = true; video.crossOrigin = 'anonymous'; video.preload = 'none';
 let vtex = null, playingTrack = null;
+const musicOn = () => EMBED ? music.playing : !audio.paused;
+const musicId = () => EMBED ? music.id : playingTrack;
 function playTrack(it){
+  if (EMBED){ toDesk({ type: 'play', id: it.id }); video.pause(); return; }
   if (!it.url){ toast('this one is a sample'); return; }
   if (playingTrack === it.id && !audio.paused){ audio.pause(); return; }
   video.pause(); audio.src = it.url; audio.play().catch(() => {}); playingTrack = it.id;
 }
 function playVideo(it){
   if (!it.url){ toast('this one is a sample'); return; }
-  audio.pause();
+  audio.pause(); toDesk({ type: 'pauseMusic' });
   if (!vtex){ vtex = new THREE.VideoTexture(video); vtex.colorSpace = THREE.SRGBColorSpace; }
   video.src = it.url; video.play().catch(() => {});
   screenMesh.material.map = vtex; screenMesh.material.needsUpdate = true; kick();
@@ -287,12 +296,12 @@ function enter(i){
   faceWorld(i, true); inside = WORLDS[focus].key;
   const P = SP.clone().multiplyScalar(R);
   camTo.copy(P).add(new THREE.Vector3(.55, .62, 2.55)); lookTo.copy(P).addScaledVector(SP, .4).add(new THREE.Vector3(.55, 0, 0));
-  document.body.classList.add('inside'); renderPanel(); kick(2000);
+  document.body.classList.add('inside'); renderPanel(); kick(2000); toDesk({ type: 'state', inside });
   if (inside === 'wardrobe' && !poncho) loadPoncho();
 }
 function leave(){
   if (!inside) return; inside = null; camTo.copy(CAM_FAR); lookTo.copy(LOOK_FAR); faceWorld(focus);
-  document.body.classList.remove('inside'); renderPanel(); kick(2000);
+  document.body.classList.remove('inside'); renderPanel(); kick(2000); toDesk({ type: 'state', inside: null });
 }
 
 // ---------------------------------------------------------------- the UI around it (screens' fundamentals)
@@ -318,7 +327,7 @@ function renderPanel(){
     body.appendChild(ol);
   };
   const by = (t) => ITEMS.filter(i => i.type === t);
-  if (inside === 'music') list(by('track'), playTrack, (it) => playingTrack === it.id && !audio.paused, (it) => playingTrack === it.id && !audio.paused ? '▮▮ playing' : `${it.views || 0} plays`);
+  if (inside === 'music') list(by('track'), playTrack, (it) => musicId() === it.id && musicOn(), (it) => musicId() === it.id && musicOn() ? '▮▮ playing' : `${it.views || 0} plays`);
   if (inside === 'videos') list(by('video'), playVideo, (it) => video.currentSrc.endsWith(it.url) && it.url && !video.paused, (it) => `${it.views || 0} views`);
   if (inside === 'art' || inside === 'photos'){
     const pics = by(inside === 'art' ? 'art' : 'photo');
@@ -326,7 +335,9 @@ function renderPanel(){
     if (!pics.length) body.appendChild(el('p', 'empty', inside === 'art' ? 'upload art in the dashboard and it goes on the easel.' : 'upload photos and they hang on the line.'));
   }
   if (inside === 'wardrobe'){ body.appendChild(el('p', null, 'the hooded poncho, designed and draped in blender. drag the planet to see it from every side.'));
-    const a = el('a', 'btn', 'open it in the wardrobe'); a.href = '/#tees'; body.appendChild(a); }
+    const a = el('a', 'btn', 'open it in the wardrobe'); a.href = '/#tees';
+    if (EMBED) a.addEventListener('click', (e) => { e.preventDefault(); toDesk({ type: 'room', room: 'tees' }); });
+    body.appendChild(a); }
   if (inside === 'games') list(GAMES, (g) => window.open(g.url || 'https://playcapcade.com', '_blank', 'noopener'), () => false, (g) => (g.tags || []).join(' · ').toLowerCase());
   if (inside === 'about') ['this is my space to explore ways of showcasing my art the way i want to.', 'a place to show the work, a place to push myself, and a diary of every project.', 'this world, like the desk, is still a wip.'].forEach(t => body.appendChild(el('p', null, t)));
 }
@@ -334,7 +345,7 @@ function clock(){
   const d = new Date();
   $('#time').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toLowerCase().replace(',', '');
-  const now = !audio.paused ? '♪ ' + (ITEMS.find(i => i.id === playingTrack) || {}).title : !video.paused ? '▶ a film' : 'nothing playing';
+  const now = musicOn() ? '♪ ' + ((ITEMS.find(i => i.id === musicId()) || {}).title || music.title || 'music') : !video.paused ? '▶ a film' : 'nothing playing';
   $('#status').textContent = `${day} · ${now} · ${dark ? 'lamp off' : 'lamp on'}`;
 }
 
@@ -361,11 +372,17 @@ function pick(){
 }
 let hovered = -1;
 function hover(){ const w = pick(); if (w !== hovered){ hovered = w; renderer.domElement.style.cursor = w >= 0 ? 'pointer' : 'grab'; kick(); } }
+function key(k){
+  if (k === 'ArrowRight' && !inside){ faceWorld(focus + 1); return true; }
+  if (k === 'ArrowLeft' && !inside){ faceWorld(focus - 1); return true; }
+  if (k === 'Enter' && !inside){ enter(focus); return true; }
+  if ((k === 'Escape' || k === 'Backspace') && inside){ leave(); return true; }
+  return false;
+}
 addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight' && !inside){ e.preventDefault(); faceWorld(focus + 1); }
-  if (e.key === 'ArrowLeft' && !inside){ e.preventDefault(); faceWorld(focus - 1); }
-  if (e.key === 'Enter' && !inside){ e.preventDefault(); enter(focus); }
-  if (e.key === 'Escape' || e.key === 'Backspace'){ if (inside){ e.preventDefault(); leave(); } }
+  if (key(e.key)){ e.preventDefault(); return; }
+  // keys the world doesn't use belong to the desk (Esc back to the desk, space to play or pause)
+  if (EMBED && (e.key === 'Escape' || e.key === ' ')){ e.preventDefault(); toDesk({ type: 'key', key: e.key }); }
 });
 
 // ---------------------------------------------------------------- labels that float over the worlds
@@ -386,11 +403,14 @@ function placeTags(){
 }
 
 // ---------------------------------------------------------------- the one render loop
-let raf = 0, until = 0, last = performance.now();
+let raf = 0, until = 0, last = performance.now(), mode = 'full', drawn = 0;
 const eul = new THREE.Euler(), q = new THREE.Quaternion();
 function kick(ms = 1200){ until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); }
 function frame(t){
   raf = 0;
+  if (mode === 'off') return;
+  if (mode === 'low' && t - drawn < 66){ raf = requestAnimationFrame(frame); return; }   // ~15 fps while it's small on the desk
+  drawn = t;
   const dt = Math.min(.05, (t - last) / 1000); last = t; U.uT.value = t / 1000;
   // turn: towards a world if one was chosen, else coast with inertia, else drift slowly
   if (rot.ty !== null){ rot.y += (rot.ty - rot.y) * Math.min(1, dt * 4); rot.x += (rot.tx - rot.x) * Math.min(1, dt * 4); }
@@ -399,7 +419,7 @@ function frame(t){
   cam.position.lerp(camTo, Math.min(1, dt * 2.6)); lookAt.lerp(lookTo, Math.min(1, dt * 2.6)); cam.lookAt(lookAt);
   sky.rotation.y += dt * .04;
   // little lives: the record spins and notes rise while music plays, the cabinet and lamp flicker
-  const playing = !audio.paused;
+  const playing = musicOn();
   if (disc) disc.rotation.y += playing ? dt * 3.5 : 0;
   notes.forEach((n, i) => { n.visible = playing; if (playing){ const k = (t / 1000 * .5 + i / notes.length) % 1; n.position.y = .4 + k * .7; n.position.x = -.1 + Math.sin(k * 6 + i) * .12; n.scale.setScalar(1 - k * .6); } });
   if (cabinetScreen) cabinetScreen.material.uniforms.uGlow.value = .55 + .2 * Math.sin(t / 300);
@@ -427,4 +447,14 @@ Promise.all([loadItems(), loadGames()]).then(() => {
   const v = ITEMS.find(i => i.type === 'video' && i.cover); if (v) putImage(screenMesh, v.cover);
   renderPanel();
 });
+// messages from the desk (embed): the lamp, the player, keys, and whether anyone can see us
+addEventListener('message', (e) => {
+  if (!EMBED || e.origin !== location.origin || !e.data || e.data.src !== 'idk-desk') return;
+  const m = e.data;
+  if (m.type === 'lamp' && m.dark !== dark){ dark = m.dark; applyLamp(); clock(); }
+  if (m.type === 'now'){ const ch = music.playing !== m.playing || music.id !== m.id; Object.assign(music, { playing: m.playing, id: m.id, title: m.title }); if (ch){ renderPanel(); clock(); kick(); } }
+  if (m.type === 'key') key(m.key);
+  if (m.type === 'mode' && m.mode !== mode){ mode = m.mode; if (mode !== 'off') kick(); }
+});
+toDesk({ type: 'ready' });
 window.__world = { WORLDS, enter, leave, faceWorld, renderer, get inside(){ return inside; } };

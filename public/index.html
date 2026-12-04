@@ -447,8 +447,16 @@ body.lights-off .sk-card .pic img{filter:brightness(.85)}
 #laptop[data-skin="ambient"] .sk-apps{top:930px;padding:0 0 40px}
 #laptop[data-skin="ambient"] .sk-tiles{flex-wrap:wrap;transform:none!important}
 #laptop[data-skin="ambient"] .sk.row-apps .sk-page{transform:translateY(-480px)}
+/* the world skin: idk∗world itself, running inside the laptop screen */
+.sk-world{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--os-bg)}
+.sk-wgear{position:absolute;right:48px;top:44px;z-index:2;display:none}
+#laptop[data-skin="world"] .sk-world,#laptop[data-skin="world"] .sk-wgear{display:flex}
+#laptop[data-skin="world"] .sk-world{display:block}
+#laptop[data-skin="world"] .sx-top,#laptop[data-skin="world"] .sx-dock,#laptop[data-skin="world"] .sx-ctl,#laptop[data-skin="world"] .sx-hint,#laptop[data-skin="world"] .sx-look,#laptop[data-skin="world"] .sk{display:none}
+/* on the desk the world is just a picture: clicks go to the laptop (to zoom in), not into the world */
+body:not(.screen-mode) .sk-world,#laptop:not(.active) .sk-world{pointer-events:none}
 /* the skin picker in settings */
-.sx-skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sx-skins{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 /* settings: a sheet that slides in on the right, so the look stays visible behind it while you choose */
 .sx-gear{padding:0;width:48px;justify-content:center}
 .sx-gear svg{width:24px;height:24px}
@@ -1115,6 +1123,8 @@ body.intro .player{transform:translateY(110%)}
 
       <div class="os-view" data-view="home">
         <canvas class="sx-look" id="sxLook" width="720" height="450" aria-hidden="true"></canvas>
+        <iframe class="sk-world" id="skWorld" title="idk∗world" tabindex="-1"></iframe>
+        <button class="sx-lookbtn sx-gear sk-wgear" id="skWGear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></button>
         <div class="sk" id="sk">
           <div class="sk-back"><img class="sk-art" alt=""><img class="sk-art" alt=""><div class="sk-scrim"></div></div>
           <div class="sk-page">
@@ -1521,7 +1531,7 @@ function loadDark(){
 addEventListener('load', () => setTimeout(loadDark, 2500));
 function setLights(on){
   if (wdView) wdView.lights(on);
-  setTimeout(() => { if (typeof sxLookUI === 'function'){ sxLookUI(); sxStatus(); } }, 0);
+  setTimeout(() => { if (typeof sxLookUI === 'function'){ sxLookUI(); sxStatus(); } if (typeof toWorld === 'function') toWorld({ type:'lamp', dark: !on }); }, 0);
   if (!on){ drawFx(); loadDark(); }
   body.classList.toggle('lights-off', !on);
   $('#lampLabel').textContent = on ? 'Lights off' : 'Lights on';
@@ -2302,7 +2312,7 @@ function sxDraw(){
 }
 // it only moves while it can be seen: laptop on its home screen, no room open, the camera still, the tab in front
 function sxLive(){
-  return $('#laptop').dataset.os === 'home' && !(amb.on && amb.list.length) && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
+  return $('#laptop').dataset.os === 'home' && $('#laptop').dataset.skin !== 'world' && !(amb.on && amb.list.length) && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
 }
 function sxLoop(t){
   sx.raf = 0;
@@ -2324,7 +2334,7 @@ $('#sxLookBtn').addEventListener('click', () => {
 
 // the dock: like screens, the item with focus swells and its neighbours lean in
 const SX_DOCK = [
-  { k:'world', go:() => { location.href = 'world.html' + (body.classList.contains('lights-off') ? '?dark=1' : ''); } },
+  { k:'world', go:() => skSetSkin('world') },
   { k:'spotify', go:() => osGo('spotify') },
   { k:'my tracks', go:() => osGo('tracks') },
   { k:'games', go:() => osGo('games') },
@@ -2439,7 +2449,7 @@ function ambPoke(){
 }
 async function ambOn(){
   if ($('#laptop').dataset.os !== 'home' || document.hidden){ ambPoke(); return; }
-  if (sk.skin === 'ambient' && $('#laptop').classList.contains('skph')) return;   // its photos are already the home, as on the TV
+  if (sk.skin === 'world' || (sk.skin === 'ambient' && $('#laptop').classList.contains('skph'))) return;   // its photos are already the home, as on the TV
   try { const items = await library(); amb.list = items.filter(i => (i.type === 'photo' || i.type === 'art') && /^image\//.test(i.fileType || 'image/')).map(i => ({ src: i.type === 'photo' || i.type === 'art' ? i.url : i.cover, cap: i.title, at: i.createdAt })); } catch { amb.list = []; }
   amb.on = true; $('#laptop').classList.add('amb'); $('.sx-amb').classList.toggle('ph', amb.list.length > 0);
   sxStatus(); if (amb.list.length) ambNext(); else { $('#sxAmbCap').textContent = sxCur().name; sxWake(); }
@@ -2467,25 +2477,26 @@ ambPoke();
 
 /* ---------- skins (cinema · ambient · quiet), after screens' skins branch ---------- */
 const SK_LIST = [
+  { id:'world', blurb:'a little planet. every part of the work is a world you fly into.' },
   { id:'cinema', blurb:'what you were watching, big. one row to pick up where you left off, apps below.' },
   { id:'ambient', blurb:'your photos are home. the time, and the same rows on glass.' },
   { id:'quiet', blurb:'the time, living colour and a row of app names. the lightest.' },
 ];
 const SK_MENU = [
   { k:'home', go:() => skFocus('cards', 0) },
-  { k:'world', go:() => { location.href = 'world.html' + (body.classList.contains('lights-off') ? '?dark=1' : ''); } },
+  { k:'world', go:() => skSetSkin('world') },
   { k:'music', go:() => osGo('tracks') },
   { k:'spotify', go:() => osGo('spotify') },
   { k:'videos', go:() => openVideos() },
   { k:'games', go:() => osGo('games') },
   { k:'settings', go:() => sxSetOpen(true) },
 ];
-const sk = { skin:'cinema', row:'cards', col:{ menu:0, cards:0, apps:0 }, cards:[], art:0 };
+const sk = { skin:'world', row:'cards', col:{ menu:0, cards:0, apps:0 }, cards:[], art:0 };
 try { const v = localStorage.getItem('idk-skin'); if (SK_LIST.some(s => s.id === v)) sk.skin = v; } catch {}
 const skRoot = () => $('#sk');
 function skSetSkin(id){
   sk.skin = id; try { localStorage.setItem('idk-skin', id); } catch {}
-  $('#laptop').dataset.skin = id; sk.row = 'cards'; skRender(); ambPoke(); sxWake();
+  $('#laptop').dataset.skin = id; if (id === 'world') wdLoad(); sk.row = 'cards'; skRender(); ambPoke(); sxWake();
 }
 // what the "pick up where you left off" row holds: your newest work first
 async function skCards(){
@@ -2519,7 +2530,7 @@ function skCard(c, i, row){
   return b;
 }
 async function skRender(){
-  const root = skRoot(); if (!root || sk.skin === 'quiet') return;
+  const root = skRoot(); if (!root || sk.skin === 'quiet' || sk.skin === 'world') return;
   sk.cards = await skCards();
   const cards = $('#skCards'); cards.innerHTML = ''; sk.cards.forEach((c, i) => cards.appendChild(skCard(c, i, 'cards')));
   const tiles = $('#skTiles'); tiles.innerHTML = '';
@@ -2567,7 +2578,7 @@ async function skAmbient(){
 }
 // the remote: ← → along a row, ↑ ↓ between the menu, the row and the apps, enter opens
 addEventListener('keydown', (e) => {
-  if (inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || sk.skin === 'quiet' || $('#laptop').classList.contains('set') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || sk.skin === 'quiet' || sk.skin === 'world' || $('#laptop').classList.contains('set') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   const order = ['menu', 'cards', 'apps'], r = order.indexOf(sk.row);
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); skFocus(sk.row, sk.col[sk.row] + (e.key === 'ArrowRight' ? 1 : -1)); }
   else if (e.key === 'ArrowDown' && r < 2){ e.preventDefault(); skFocus(order[r + 1], sk.col[order[r + 1]]); }
@@ -2583,8 +2594,47 @@ function skTick(){
   $('#skNow').innerHTML = ''; if (on){ const b = el('span', 'bars'); b.append(el('i'), el('i'), el('i')); $('#skNow').append(b, el('span', null, now)); }
 }
 
+// ---- the world skin: the desk keeps the lamp, the music and the keys, and tells the world what it needs
+let wdInside = null, wdMode = '', wdReady = false;
+const wdWin = () => $('#skWorld').contentWindow;
+const toWorld = (m) => { if (wdReady && wdWin()) wdWin().postMessage({ src:'idk-desk', ...m }, location.origin); };
+function wdLoad(){
+  const f = $('#skWorld'); if (f.getAttribute('src')) return;
+  f.src = 'world.html?embed=1' + (body.classList.contains('lights-off') ? '&dark=1' : '');
+}
+function wdNow(){
+  const t = TRACKS[idx];
+  return { type:'now', playing: (SRC === 'local' && playing) || (SRC === 'spotify' && !SP.paused), id: SRC === 'local' && t ? t.id : null, title: SRC === 'local' && t ? t.title : $('#trackTitle').textContent };
+}
+// full speed when you're zoomed in on the laptop, a slow turn when it's small on the desk, off in a room or mid-zoom
+function wdPace(){
+  if (sk.skin !== 'world') return;
+  const m = document.hidden || body.classList.contains('moving') || (inRoom && !String(inRoom).startsWith('screen')) || $('#laptop').dataset.os !== 'home' || (inRoom && inRoom !== 'screen-laptop') ? 'off'
+    : inRoom === 'screen-laptop' ? 'full' : 'low';
+  if (m !== wdMode){ wdMode = m; toWorld({ type:'mode', mode:m }); }
+}
+setInterval(() => { wdPace(); if (sk.skin === 'world') toWorld(wdNow()); }, 600);
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.src !== 'idk-world') return;
+  const m = e.data;
+  if (m.type === 'ready'){ wdReady = true; wdMode = ''; toWorld({ type:'lamp', dark: body.classList.contains('lights-off') }); toWorld(wdNow()); wdPace(); }
+  if (m.type === 'state') wdInside = m.inside;
+  if (m.type === 'play'){ const k = TRACKS.findIndex(t => t.id === m.id); if (k >= 0){ if (k === idx && SRC === 'local') togglePlay(); else load(k, true); } setTimeout(() => toWorld(wdNow()), 150); }
+  if (m.type === 'pauseMusic'){ if (SRC === 'local' && playing) pause(); if (SRC === 'spotify' && spPlayer && !SP.paused) spPlayer.pause(); }
+  if (m.type === 'room'){ back(); setTimeout(() => go(m.room), reduce ? 0 : 700); }
+  if (m.type === 'key'){ if (m.key === 'Escape') back(); if (m.key === ' ') togglePlay(); }
+});
+// keys go to the world while you're looking at it; Esc first climbs out of a world, then back to the desk
+addEventListener('keydown', (e) => {
+  if (sk.skin !== 'world' || inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || $('#laptop').classList.contains('set') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (/^(ArrowLeft|ArrowRight|Enter)$/.test(e.key) || ((e.key === 'Escape' || e.key === 'Backspace') && wdInside)){
+    e.preventDefault(); e.stopImmediatePropagation(); toWorld({ type:'key', key:e.key });
+  }
+}, true);
+$('#skWGear').addEventListener('click', () => sxSetOpen(!$('#laptop').classList.contains('set')));
+
 sxDockBuild();
-$('#laptop').dataset.skin = sk.skin; skRender(); setInterval(skTick, 2000); setTimeout(skTick, 50);
+$('#laptop').dataset.skin = sk.skin; if (sk.skin === 'world') wdLoad(); skRender(); setInterval(skTick, 2000); setTimeout(skTick, 50);
 if (sxInit()){ sxLookUI(); sxWake(); }
 sxStatus(); setInterval(sxStatus, 2000);
 setInterval(() => {   // the menu bar shows what the player at the bottom is playing
