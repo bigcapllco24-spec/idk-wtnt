@@ -17,31 +17,33 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------------------------------------------------------------- look
 const INK = { on: new THREE.Color('#171512'), off: new THREE.Color('#EDEAE4') };
-const PAPER = { on: new THREE.Color('#F4F1EA'), off: new THREE.Color('#0E0E0D') };
+const PAPER = { on: new THREE.Color('#F4F1EA'), off: new THREE.Color('#0B0D14') };
 let dark = new URLSearchParams(location.search).get('dark') === '1';
 try { if (localStorage.getItem('idk-world-dark') === '1') dark = true; } catch {}
-const U = { uInk: { value: new THREE.Color() }, uPaper: { value: new THREE.Color() }, uLight: { value: new THREE.Vector3(.5, .8, .6).normalize() }, uPx: { value: 1 }, uT: { value: 0 } };
+const U = { uInk: { value: new THREE.Color() }, uPaper: { value: new THREE.Color() }, uLight: { value: new THREE.Vector3(.5, .8, .6).normalize() }, uPx: { value: 1 }, uT: { value: 0 }, uDark: { value: 0 } };
 
 // pencil shading: how lit a surface is decides how many layers of hatching it gets, drawn in screen space
 const VS = `varying vec3 vN; varying vec3 vW;
 void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
-const FS = `uniform vec3 uInk, uPaper, uLight, uTint; uniform float uPx, uTone, uT, uGlow;
+const FS = `uniform vec3 uInk, uPaper, uLight, uTint; uniform float uPx, uTone, uT, uGlow, uDark;
 varying vec3 vN; varying vec3 vW;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float line(float s, float sp, float on){ float d = abs(fract(s / sp) - .5) * sp; return on * (1. - smoothstep(.55, 1.35, d)); }
 void main(){
   vec3 n = normalize(vN);
   float l = clamp(dot(n, uLight) * .75 + .3, 0., 1.);
-  float shade = clamp((1. - l) * uTone + uTone * .18, 0., 1.);
+  // day: hatching is shadow, drawn in ink. Night: hatching is moonlight, drawn in chalk on the lit side
+  float shade = mix(clamp((1. - l) * uTone + uTone * .18, 0., 1.), clamp(l * uTone * .95 - .08, 0., 1.), uDark);
   vec2 p = gl_FragCoord.xy / uPx;
   float w = (h21(floor(p / 9.)) - .5) * .6;
   float ink = max(line(p.x + p.y + w, 7., step(.18, shade)), max(line(p.x - p.y + w, 7., step(.42, shade)), line(p.y + w * 2., 5., step(.68, shade))));
   // a soft rim so shapes read against the paper
   ink = max(ink, smoothstep(.25, .0, abs(n.z)) * .0);
   ink *= .7 + .3 * h21(floor(p * .8));
-  vec3 base = mix(uPaper, uTint, .55);
-  vec3 col = mix(base, uInk, ink * .85);
-  col = mix(col, uTint, uGlow);
+  vec3 base = mix(mix(uPaper, uTint, .55), uTint * (.38 + .4 * l), uDark);
+  vec3 chalk = mix(uInk, uTint * 1.5 + .2, .3 * uDark);
+  vec3 col = mix(base, chalk, ink * mix(.85, .7, uDark));
+  col = mix(col, mix(uTint, uTint * 1.25 + .08, uDark), uGlow);
   gl_FragColor = vec4(col, 1.);
 }`;
 function pencil(tone = 1, tint = null, glow = 0){
@@ -72,7 +74,7 @@ cam.position.copy(CAM_FAR); cam.lookAt(0, -.3, 0);
 
 const R = 2.2;                                    // planet radius
 const planet = new THREE.Group(); scene.add(planet);
-const globe = M(new THREE.IcosahedronGeometry(R, 24), tinted(.55, '#EDE8DD', '#25324A'), 1.012);
+const globe = M(new THREE.IcosahedronGeometry(R, 24), tinted(.55, '#EDE8DD', '#2B3D6B'), 1.012);
 planet.add(globe);
 
 // little bits of land so it reads as a world, not a ball
@@ -80,7 +82,7 @@ function blob(lat, lon, size, h, mat){
   const g = new THREE.SphereGeometry(size, 18, 12); g.scale(1, h, 1);
   const m = M(g, mat, 1.05); onSurface(m, lat, lon, -size * h * .35); return m;
 }
-const land = tinted(.8, '#E2DCCD', '#3B4A3A');
+const land = tinted(.8, '#E2DCCD', '#3E5C4A');
 // put an object on the planet at a latitude/longitude, standing up along the surface normal
 function onSurface(obj, lat, lon, lift = 0){
   const la = THREE.MathUtils.degToRad(lat), lo = THREE.MathUtils.degToRad(lon);
@@ -92,8 +94,8 @@ function onSurface(obj, lat, lon, lift = 0){
 
 // ---------------------------------------------------------------- the worlds
 const PAL = {
-  music:   ['#F2E6D8', '#B85A3C'], videos: ['#E6E8F0', '#3C5AB8'], art:    ['#F0E4EC', '#A83C7A'],
-  photos:  ['#E8EEE6', '#3C8A6A'], wardrobe: ['#EEE8DE', '#8A6A3C'], games: ['#ECE6F2', '#6A3CB8'], about: ['#F2EEDC', '#B89A3C'],
+  music:   ['#F2E6D8', '#D9744A'], videos: ['#E6E8F0', '#5E7FE6'], art:    ['#F0E4EC', '#D65CA0'],
+  photos:  ['#E8EEE6', '#4FB88C'], wardrobe: ['#EEE8DE', '#C29558'], games: ['#ECE6F2', '#9466F0'], about: ['#F2EEDC', '#E8C25A'],
 };
 const mat = (k, tone = 1, glow = 0) => tinted(tone, PAL[k][0], PAL[k][1], glow);
 const WORLDS = [];
@@ -172,7 +174,7 @@ world('about', 'about', 55, -60, (g) => {               // a small house with it
 }, 'what this desk is');
 
 // trees and rocks between the worlds
-const treeMat = tinted(.9, '#E4DED0', '#2E4A36');
+const treeMat = tinted(.9, '#E4DED0', '#3F6B4C');
 for (let i = 0; i < 46; i++){
   const lat = (Math.random() * 2 - 1) * 75, lon = Math.random() * 360;
   if (WORLDS.some(w => Math.hypot(w.lat - lat, ((w.lon - lon + 540) % 360) - 180) < 24)) continue;
@@ -183,20 +185,33 @@ for (let i = 0; i < 46; i++){
 }
 // clouds and a moon going round
 const sky = new THREE.Group(); scene.add(sky);
-const cloudMat = tinted(.35, '#FFFFFF', '#5B6680');
+const cloudMat = tinted(.35, '#FFFFFF', '#6F7BA0');
 for (let i = 0; i < 6; i++){
   const c = new THREE.Group(), a = i / 6 * Math.PI * 2, r = R + .55 + Math.random() * .25, y = (Math.random() - .5) * 2.2;
   for (let k = 0; k < 3; k++){ const s = M(new THREE.SphereGeometry(.12 + Math.random() * .08, 12, 10), cloudMat, 1.06); s.position.set(k * .14 - .14, Math.random() * .05, 0); c.add(s); }
   c.position.set(Math.cos(a) * r, y, Math.sin(a) * r); c.lookAt(0, y, 0); sky.add(c);
 }
-const moon = M(new THREE.SphereGeometry(.28, 20, 16), tinted(.6, '#F7F3EA', '#D8D4F0')); moon.position.set(4.1, 1.4, -1.2); sky.add(moon);
+const moon = M(new THREE.SphereGeometry(.28, 20, 16), tinted(.6, '#F7F3EA', '#F2EEDC', 0)); moon.userData.nightGlow = .55; moon.position.set(4.1, 1.4, -1.2); sky.add(moon);
 
+const stars = (() => {
+  const n = 420, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++){ const v = new THREE.Vector3().randomDirection().multiplyScalar(26 + Math.random() * 14); pos.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xF2EEDC, size: .09, sizeAttenuation: true, transparent: true, opacity: .8 }));
+  p.visible = false; scene.add(p); return p;
+})();
 // ---------------------------------------------------------------- lamp
 function applyLamp(){
   const k = dark ? 'off' : 'on';
   U.uInk.value.copy(INK[k]); U.uPaper.value.copy(PAPER[k]);
   outlineMat.color.copy(INK[k]); renderer.setClearColor(PAPER[k]);
-  tintMats.forEach(m => m.uniforms.uTint.value.set(m.userData.tint[dark ? 1 : 0]));
+  tintMats.forEach(m => { m.uniforms.uTint.value.set(m.userData.tint[dark ? 1 : 0]);
+    // things that give off light (windows, the lamp, notes, the arcade) glow brighter at night
+    if (m.userData.glow == null) m.userData.glow = m.uniforms.uGlow.value;
+    m.uniforms.uGlow.value = dark ? Math.min(1, m.userData.glow * 1.2) : m.userData.glow; });
+  U.uDark.value = dark ? 1 : 0; stars.visible = dark;
+  moon.material.uniforms.uGlow.value = dark ? moon.userData.nightGlow : 0;
+  outlineMat.color.set(dark ? '#D9D3C6' : INK.on);
   document.body.classList.toggle('dark', dark);
   $('#lamp').setAttribute('aria-pressed', String(!dark)); $('#lamp b').textContent = dark ? 'lamp off' : 'lamp on';
   try { localStorage.setItem('idk-world-dark', dark ? '1' : '0'); } catch {}
