@@ -331,12 +331,12 @@ function renderPanel(){
     if (!items.length){ body.appendChild(el('p', 'empty', 'nothing here yet.')); return; }
     const ol = el('ol', 'list'); items.forEach(it => { const b = el('button', isOn(it) ? 'on' : ''); b.type = 'button';
       if (img && img(it)){ const im = el('img', 'th'); im.src = img(it); im.alt = ''; im.loading = 'lazy'; b.appendChild(im); }
-      b.append(el('b', null, it.title || it.name), el('small', null, sub(it))); b.addEventListener('click', () => onPick(it)); const li = el('li'); li.appendChild(b); ol.appendChild(li); });
+      b.prepend(el('span', 'n')); b.append(el('b', null, it.title || it.name), el('i', 'lead'), el('small', null, sub(it))); b.addEventListener('click', () => onPick(it)); const li = el('li'); li.style.setProperty('--i', ol.children.length); li.appendChild(b); ol.appendChild(li); });
     body.appendChild(ol);
   };
   const by = (t) => ITEMS.filter(i => i.type === t);
   if (inside === 'music'){
-    if (musicOn()) body.appendChild(el('p', 'nowp', '♪ now: ' + ((ITEMS.find(i => i.id === musicId()) || {}).title || music.title || 'music')));
+    if (musicOn()){ const np = el('p', 'nowp'); np.append(el('i'), el('span', null, 'now: ' + ((ITEMS.find(i => i.id === musicId()) || {}).title || music.title || 'music'))); body.appendChild(np); }
     body.appendChild(el('h3', 'sec', 'my tracks'));
     list(by('track'), playTrack, (it) => musicId() === it.id && musicOn(), (it) => musicId() === it.id && musicOn() ? '▮▮ playing' : `${it.views || 0} plays`);
     body.appendChild(el('h3', 'sec', 'spotify'));

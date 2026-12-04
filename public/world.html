@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .brand{font:26px 'Gochi Hand',cursive;color:var(--dim);margin-top:6px}
 .right{position:fixed;right:34px;top:34px;display:flex;gap:12px;align-items:center}
 .pill{position:relative;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;font-size:17px;text-decoration:none;color:var(--ink);background:var(--paper)}
-.pill::before{content:"";position:absolute;inset:0;border:2.5px solid var(--ink);border-radius:24px 20px 26px 22px / 22px 26px 20px 24px;pointer-events:none}
+.pill::before{content:"";position:absolute;inset:0;border:2.5px solid var(--ink);border-radius:24px 20px 26px 22px / 22px 26px 20px 24px;pointer-events:none;filter:url(#wob)}
 #lamp b{font-weight:400}
 /* the name of the world in front, and its line */
 .now{position:fixed;left:0;right:0;bottom:118px;text-align:center;pointer-events:none;transition:opacity .4s}
@@ -41,30 +41,73 @@ body.inside .now,body.inside #dock,body.inside .hint,body.inside .top{opacity:0;
 .tag{position:absolute;left:0;top:0;padding:4px 12px;font:20px 'Special Elite',monospace;background:var(--paper);transition:opacity .25s;white-space:nowrap}
 .tag::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:14px 10px 16px 12px;pointer-events:none}
 .tag.f{background:var(--ink);color:var(--paper)}
-/* inside a world: a panel with the work */
-#panel{position:fixed;right:28px;top:96px;bottom:28px;width:min(400px,calc(100% - 56px));box-sizing:border-box;padding:22px 24px;background:var(--paper);overflow:auto;
-  transform:translateX(calc(100% + 40px));transition:transform .55s cubic-bezier(.2,.7,.2,1)}
-#panel::before{content:"";position:absolute;inset:0;border:3px solid var(--ink);border-radius:22px 28px 20px 26px / 26px 20px 28px 22px;box-shadow:4px 5px 0 0 var(--ink);pointer-events:none}
-#panel.on{transform:none}
-#panelTitle{margin:0;font:400 54px/1 'Cabin Sketch',sans-serif}
-#panelLine{margin:6px 0 18px;font:24px 'Gochi Hand',cursive;color:var(--dim)}
-#panel p{font-size:17px;line-height:1.5}
-.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.list button{position:relative;width:100%;text-align:left;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.list button::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:14px 18px 12px 16px;opacity:.35;pointer-events:none}
-.list button:hover::before{opacity:1}
-.list button.on{background:var(--ink);color:var(--paper)}
-.list b{font-weight:400;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list small{font-size:14px;color:var(--dim);white-space:nowrap}
-.list button.on small{color:inherit;opacity:.8}
-.empty{color:var(--dim)}
-.sec{margin:18px 0 8px;font:400 26px/1 'Cabin Sketch',sans-serif}
-.nowp{margin:0 0 6px;padding:8px 12px;border:2px dashed var(--ink);border-radius:12px 16px 10px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list .th{width:40px;height:40px;object-fit:cover;border-radius:6px;flex:0 0 auto;filter:grayscale(1)}
-body.dark .list .th{filter:none}
-.list button{align-items:center}
-.list button b{flex:1}
-.btn{display:inline-block;margin-top:10px;padding:10px 18px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:22px 18px 24px 20px}
+/* inside a world: a page from the sketchbook, taped over the scene */
+:root{--sheet:#F7F4EC;--red:#B8432C;--grid:rgba(23,21,18,.10);--hatch:rgba(23,21,18,.55);--hl:rgba(184,67,44,.38)}
+body.dark{--sheet:#10131C;--red:#F09A86;--grid:rgba(237,234,228,.07);--hatch:rgba(237,234,228,.35);--hl:rgba(240,154,134,.34)}
+#panel{position:fixed;right:34px;top:92px;bottom:34px;width:min(410px,calc(100% - 68px));
+  transform:translateX(calc(100% + 60px)) rotate(4deg);transition:transform .6s cubic-bezier(.2,.75,.2,1.05)}
+#panel.on{transform:rotate(-.6deg)}
+/* the hatched pencil shadow, offset like the planet's own shading */
+#panel::after{content:"";position:absolute;inset:0;transform:translate(9px,11px);z-index:-1;border-radius:18px 26px 16px 24px / 24px 16px 26px 18px;
+  background:repeating-linear-gradient(-45deg,var(--hatch) 0 1.4px,transparent 1.4px 5px);filter:url(#wob)}
+.sheet{position:absolute;inset:0;overflow:auto;padding:30px 26px 26px 58px;box-sizing:border-box;border-radius:18px 26px 16px 24px / 24px 16px 26px 18px;
+  background:radial-gradient(var(--grid) 1.1px,transparent 1.4px) 0 0/20px 20px,var(--sheet);scrollbar-width:thin;scrollbar-color:var(--hatch) transparent}
+/* the margin line of a notebook */
+.sheet::before{content:"";position:absolute;left:42px;top:0;bottom:0;width:5px;border-left:1.5px solid var(--red);border-right:1px solid var(--red);opacity:.45;min-height:100%}
+/* the drawn outline, wobbled so it reads as pencil, not css */
+.edge{position:absolute;inset:0;border:2.6px solid var(--ink);border-radius:18px 26px 16px 24px / 24px 16px 26px 18px;pointer-events:none;filter:url(#wob)}
+.tape{position:absolute;top:-14px;left:50%;width:118px;height:30px;transform:translateX(-50%) rotate(-3deg);z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.0) 0 6px,rgba(255,255,255,.18) 6px 7px),rgba(226,208,160,.72);
+  clip-path:polygon(3% 8%,10% 0,22% 9%,35% 1%,50% 7%,63% 0,78% 8%,90% 1%,100% 9%,97% 92%,88% 100%,73% 92%,60% 100%,45% 93%,30% 100%,16% 92%,4% 100%,0 90%)}
+body.dark .tape{background:rgba(237,234,228,.16)}
+#panelTitle{position:relative;display:inline-block;margin:0 0 2px;font:400 56px/1 'Cabin Sketch',sans-serif;letter-spacing:.5px}
+#panelTitle::after{content:"";position:absolute;left:-4px;right:-10px;bottom:-9px;height:14px;background:var(--red);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9 C40 3 80 12 120 6 S180 4 198 8 M14 12 C60 7 110 11 170 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9 C40 3 80 12 120 6 S180 4 198 8 M14 12 C60 7 110 11 170 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+#panelLine{margin:16px 0 14px;font:23px/1.2 'Gochi Hand',cursive;color:var(--dim)}
+#panel p{font:21px/1.45 'Gochi Hand',cursive;margin:0 0 12px}
+/* section names: handwriting with a hatched highlighter swipe */
+.sec{display:inline-block;margin:20px 0 6px;padding:0 6px 0 2px;font:400 25px/1.1 'Gochi Hand',cursive;transform:rotate(-1.5deg);
+  background:repeating-linear-gradient(-45deg,var(--hl) 0 2px,transparent 2px 4.5px) 0 92%/100% 48% no-repeat}
+.sec::before{content:"✎ ";font-size:.8em;opacity:.7}
+/* rows: numbered lines in the notebook, not boxes */
+.list{list-style:none;margin:0;padding:0;counter-reset:row}
+.list li{counter-increment:row;border-bottom:1.5px dashed var(--grid);animation:inkin .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+body.dark .list li{border-bottom-color:rgba(237,234,228,.14)}
+@keyframes inkin{from{opacity:0;transform:translateX(14px) rotate(1deg)}to{opacity:1;transform:none}}
+.list button{position:relative;width:100%;text-align:left;padding:11px 6px 11px 0;display:flex;align-items:center;gap:12px;isolation:isolate}
+.list .n{position:absolute;left:-52px;top:50%;margin-top:-10px;width:32px;text-align:right;font:400 20px/1 'Cabin Sketch',sans-serif;color:var(--red)}
+.list .n::before{content:counter(row,decimal-leading-zero)}
+.list b{flex:0 1 auto;min-width:0;font-weight:400;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .lead{flex:1 1 12px;min-width:12px;align-self:flex-end;margin-bottom:6px;border-bottom:2px dotted var(--dim);opacity:.5}
+.list small{flex:0 0 auto;font:17px 'Gochi Hand',cursive;color:var(--dim);white-space:nowrap}
+/* hover: a quick hatched pencil fill swipes in behind the row */
+.list button::before{content:"";position:absolute;inset:4px -8px 4px -10px;z-index:-1;border-radius:10px 14px 8px 12px;
+  background:repeating-linear-gradient(-45deg,var(--hl) 0 2px,transparent 2px 5px);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.3,.7,.2,1)}
+.list button:hover::before,.list button:focus-visible::before{transform:none}
+.list button:focus-visible{outline:none}
+/* the one playing gets circled in red pencil */
+.list button.on::after{content:"";position:absolute;inset:1px -12px 1px -14px;border:2.4px solid var(--red);border-radius:46% 54% 50% 48% / 60% 46% 56% 42%;transform:rotate(-1.2deg);filter:url(#wob);pointer-events:none}
+.list button.on::before{transform:none}
+.list button.on small{color:var(--red)}
+.list button.on .n::before{content:""}
+.list button.on .n{height:18px;background:linear-gradient(var(--red),var(--red)) 18px 100%/3px 40% no-repeat,linear-gradient(var(--red),var(--red)) 23px 100%/3px 80% no-repeat,linear-gradient(var(--red),var(--red)) 28px 100%/3px 60% no-repeat;animation:eq .9s steps(3) infinite}
+@keyframes eq{0%{background-size:3px 40%,3px 80%,3px 60%}33%{background-size:3px 90%,3px 35%,3px 70%}66%{background-size:3px 55%,3px 70%,3px 30%}}
+/* thumbnails: little prints taped into the book */
+.list .th{flex:0 0 auto;width:38px;height:38px;object-fit:cover;padding:3px;background:#fff;box-shadow:2px 2px 0 var(--ink);transform:rotate(-3deg);filter:grayscale(1) contrast(1.15);transition:filter .3s,transform .3s}
+.list li:nth-child(even) .th{transform:rotate(2.5deg)}
+body.dark .list .th{background:#EDEAE4;box-shadow:2px 2px 0 rgba(237,234,228,.35)}
+.list button:hover .th,.list button.on .th{filter:none;transform:rotate(0) scale(1.06)}
+.empty{font:20px 'Gochi Hand',cursive;color:var(--dim)}
+/* now playing: a ticket stub with a spinning record */
+.nowp{position:relative;display:flex;align-items:center;gap:12px;margin:2px 0 6px!important;padding:10px 14px 10px 12px;font:17px 'Special Elite',monospace!important;white-space:nowrap;overflow:hidden}
+.nowp::before{content:"";position:absolute;inset:0;border:2px dashed var(--ink);border-radius:10px 14px 8px 12px;filter:url(#wob)}
+.nowp i{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:radial-gradient(var(--red) 0 3px,var(--sheet) 3.5px 5px,var(--ink) 5.5px 6.5px,transparent 7px),repeating-radial-gradient(var(--ink) 0 1px,transparent 1px 3px);animation:spin 2.4s linear infinite}
+.nowp span{overflow:hidden;text-overflow:ellipsis}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* buttons: an ink stamp */
+.btn{display:inline-block;margin-top:14px;padding:10px 20px;font:400 22px/1 'Cabin Sketch',sans-serif;letter-spacing:.5px;color:var(--red);text-decoration:none;border:2.5px solid var(--red);border-radius:6px 10px 5px 9px;transform:rotate(-2deg);box-shadow:inset 0 0 0 3px var(--sheet),inset 0 0 0 4.5px var(--red);transition:transform .2s}
+.btn:hover{transform:rotate(0) scale(1.04)}
 #back{position:fixed;left:28px;top:28px;opacity:0;pointer-events:none;transition:opacity .4s}
 body.inside #back{opacity:1;pointer-events:auto}
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;padding:10px 18px;background:var(--ink);color:var(--paper);border-radius:20px;transition:.3s;pointer-events:none}
@@ -75,7 +118,7 @@ body.embed .top{left:56px;top:44px}
 @media (max-width:760px){
   #time{font-size:64px}.top{left:20px;top:20px}.right{right:16px;top:16px}
   .now{bottom:118px}#hoverName{font-size:38px}#dock{gap:14px;bottom:36px;overflow-x:auto;justify-content:flex-start;padding:0 20px}
-  #panel{top:auto;height:52%;right:12px;left:12px;width:auto;bottom:12px;transform:translateY(110%)}
+  #panel{top:auto;height:52%;right:14px;left:14px;width:auto;bottom:16px;transform:translateY(115%)}#panel.on{transform:rotate(-.4deg)}#panelTitle{font-size:42px}
 }
 </style>
 </head>
@@ -88,7 +131,8 @@ body.embed .top{left:56px;top:44px}
 <div class="now"><div id="hoverName"></div><div id="hoverLine"></div></div>
 <nav id="dock" aria-label="Worlds"></nav>
 <div class="hint">drag to spin · ← → to turn · enter or click to go in · esc to come out</div>
-<aside id="panel" aria-live="polite"><h2 id="panelTitle"></h2><div id="panelLine"></div><div id="panelBody"></div></aside>
+<aside id="panel" aria-live="polite"><div class="sheet"><h2 id="panelTitle"></h2><div id="panelLine"></div><div id="panelBody"></div></div><i class="edge"></i><i class="tape"></i></aside>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div id="toast" role="status"></div>
 <script type="module" src="world.js"></script>
 </body>
