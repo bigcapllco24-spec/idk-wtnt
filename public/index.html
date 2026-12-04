@@ -130,8 +130,8 @@ body.screen-mode .screen.hot,body.moving .screen.hot{filter:none}
 .os-now i{width:34px;height:34px;border-radius:8px;background:var(--lamp);flex-shrink:0}
 .os-now span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .os-view{position:absolute;left:0;right:0;top:72px;bottom:0;display:none;box-sizing:border-box}
-#laptop[data-os="home"] .os-view[data-view="home"],#laptop[data-os="spotify"] .os-view[data-view="spotify"],#laptop[data-os="app"] .os-view[data-view="app"],#laptop[data-os="tracks"] .os-view[data-view="tracks"]{display:flex}
-.os-view[data-view="home"]{flex-direction:column;gap:46px;padding:56px 72px 90px}
+#laptop[data-os="home"] .os-view[data-view="home"],#laptop[data-os="games"] .os-view[data-view="games"],#laptop[data-os="spotify"] .os-view[data-view="spotify"],#laptop[data-os="app"] .os-view[data-view="app"],#laptop[data-os="tracks"] .os-view[data-view="tracks"]{display:flex}
+.os-view[data-view="home"]{padding:0}
 .os-view h3{margin:0;font-size:64px;font-weight:300;letter-spacing:-.01em;line-height:1}
 .os-label{font:20px var(--mono);color:var(--dim);letter-spacing:.12em;display:flex;gap:18px;align-items:baseline}
 .os-label small{font:22px var(--sans);letter-spacing:0}
@@ -335,6 +335,38 @@ body:not(.screen-mode) #laptop .os-tr .eq i{animation-play-state:paused}
 #monViz.carding .vz-card{opacity:1}
 #monViz.carding .vz-now{opacity:0}
 .vz-now{transition:opacity .6s ease}
+/* ---------- idk∗os home, built like screens (the TV launcher): a living background, a big clock, a status line,
+   and a dock that swells around whatever has focus. Drawn in the WIP pencil style: ink on paper with the lamp on,
+   chalk on black with it off. */
+#laptop[data-os="home"] .os-bar{display:none}
+#laptop[data-os="home"] .os-view[data-view="home"]{top:0}
+.sx-look{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sx-top{position:absolute;left:84px;top:62px;z-index:1}
+.sx-clock{font:400 196px/0.9 'Cabin Sketch',var(--sans);letter-spacing:-.02em;color:var(--os-ink)}
+.sx-line{margin-top:22px;font:24px 'Special Elite',monospace;color:var(--os-ink);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;max-width:1000px}
+.sx-line i{font:30px 'Gochi Hand',cursive;font-style:normal;color:var(--os-dim)}
+.sx-line .dot{color:var(--os-dim)}
+.sx-ctl{position:absolute;right:56px;top:56px;z-index:1;display:flex;align-items:center;gap:16px}
+.sx-lookbtn{position:relative;display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border:0;background:var(--os-bg);color:var(--os-ink);cursor:pointer;font:20px 'Special Elite',monospace;border-radius:24px}
+.sx-lookbtn::before{content:"";position:absolute;inset:0;border:2.5px solid var(--os-ink);border-radius:24px 20px 26px 22px / 22px 26px 20px 24px}
+.sx-lookbtn b{font:28px 'Gochi Hand',cursive;font-weight:400}
+.sx-lookbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sx-ctl .os-mode{background:var(--os-bg);border-radius:24px}
+.sx-dock{position:absolute;left:0;right:0;bottom:84px;height:150px;z-index:1;overflow:hidden;overflow:clip;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
+.sx-track{position:absolute;left:0;bottom:0;display:flex;align-items:flex-end;gap:40px;padding-top:30px;will-change:transform}
+.sx-dock button{position:relative;border:0;background:none;padding:0 4px 20px;cursor:pointer;color:var(--os-ink);white-space:nowrap;font:400 40px/1 'Cabin Sketch',var(--sans)}
+.sx-dock button .u{position:absolute;left:-4%;width:108%;bottom:0;height:16px;opacity:0;transition:opacity .25s ease;overflow:visible}
+.sx-dock button .u path{fill:none;stroke:var(--os-ink);stroke-width:3;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset .35s ease}
+.sx-dock button.f .u{opacity:1}.sx-dock button.f .u path{stroke-dashoffset:0}
+.sx-dock button .pl{position:absolute;left:50%;top:-18px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--os-ink);display:none}
+.sx-dock button.on .pl{display:block}
+.sx-dock button:focus-visible{outline:2.5px dashed var(--os-ink);outline-offset:8px}
+.sx-hint{position:absolute;left:0;right:0;bottom:36px;text-align:center;z-index:1;font:18px 'Special Elite',monospace;color:var(--os-dim);opacity:0;transition:opacity .4s}
+body.screen-mode #laptop.active .sx-hint{opacity:1}
+.sx-games{padding:30px 36px;overflow:auto}
+.sx-games .os-games{grid-template-columns:repeat(5,minmax(0,1fr))}
+
 /* ---------- videos on the monitor ----------
    Desk view: just the picture and a thin progress line. Zoomed in: title, controls and the list of videos;
    they fade away while a video plays and come back when you move. */
@@ -953,17 +985,24 @@ body.intro .player{transform:translateY(110%)}
         <span class="os-right"><span class="os-now"><i id="osNowArt"></i><span id="osNow">Nothing playing</span></span><span id="osClock"></span></span></div>
 
       <div class="os-view" data-view="home">
-        <div class="os-sec"><div class="os-label">LISTEN</div>
-          <div class="os-listen">
-            <button class="os-card wide" data-os-go="spotify"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5c5-1.8 11-1.4 16 1.2"/><path d="M5 13c4-1.3 9-1 13 1"/><path d="M6 16.4c3.3-.9 7-.6 10 .8"/></svg></span>
-              <span><b>Spotify</b><small id="osSpSub">playlists, plays on the monitor</small></span></button>
-            <button class="os-card small" id="osTracks"><span class="ic small"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
-              <span><b>My tracks</b><small>uploads</small></span></button>
-          </div></div>
-        <div class="os-sec"><div class="os-label">GAMES <small>from Capcade</small><a class="os-ext" href="https://playcapcade.com" target="_blank" rel="noopener">playcapcade.com ↗</a></div>
-          <div class="os-games" id="osGames"></div></div>
-        <div class="os-strip"><span>REV. 03 · everything here is a work in progress <em>still adding stuff</em></span><button class="os-mode" id="osMode" aria-label="Switch light and dark"><span class="l">LIGHT</span><span class="sw"></span><span class="d">DARK</span></button></div>
+        <canvas class="sx-look" id="sxLook" width="720" height="450" aria-hidden="true"></canvas>
+        <div class="sx-top">
+          <div class="sx-clock" id="sxClock">21:40</div>
+          <div class="sx-line" id="sxLine">idk∗os <i>(wip)</i></div>
+        </div>
+        <div class="sx-ctl">
+          <button class="sx-lookbtn" id="sxLookBtn" title="Change the look"><span>look</span><b id="sxLookName">graphite</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+          <button class="os-mode" id="osMode" aria-label="Switch light and dark"><span class="l">LIGHT</span><span class="sw"></span><span class="d">DARK</span></button>
+        </div>
+        <nav class="sx-dock" id="sxDock" aria-label="Apps"></nav>
+        <div class="sx-hint">← → to move · enter to open</div>
       </div>
+
+      <div class="os-view" data-view="games"><div class="os-win">
+        <div class="os-win-top"><button class="os-btn" data-os-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</button><div class="t">Games<small>from Capcade</small></div>
+          <a class="os-btn" href="https://playcapcade.com" target="_blank" rel="noopener">playcapcade.com ↗</a></div>
+        <div class="os-win-body sx-games"><div class="os-games" id="osGames"></div></div>
+      </div></div>
 
       <div class="os-view" data-view="spotify"><div class="os-win">
         <div class="os-win-top"><button class="os-btn" data-os-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</button><div class="t">Spotify</div></div>
@@ -1328,6 +1367,7 @@ function loadDark(){
 addEventListener('load', () => setTimeout(loadDark, 2500));
 function setLights(on){
   if (wdView) wdView.lights(on);
+  setTimeout(() => { if (typeof sxLookUI === 'function'){ sxLookUI(); sxStatus(); } }, 0);
   if (!on){ drawFx(); loadDark(); }
   body.classList.toggle('lights-off', !on);
   $('#lampLabel').textContent = on ? 'Lights off' : 'Lights on';
@@ -1940,13 +1980,15 @@ document.querySelectorAll('#lpTabs button').forEach(b => b.addEventListener('cli
 document.querySelectorAll('#lpSub button').forEach(b => b.addEventListener('click', () => { lpSub = b.dataset.sub; renderLaptop(); }));
 
 function laptopIsSpotify(){
-  $('#osSpSub').textContent = SHELF.length ? `${SHELF.length} playlists · plays on the monitor` : 'playlists, plays on the monitor';
+  if ($('#osSpSub')) $('#osSpSub').textContent = SHELF.length ? `${SHELF.length} playlists · plays on the monitor` : 'playlists, plays on the monitor';
   renderLaptop();
 }
 
 /* ---------- idk∗os: the laptop's own little desktop ---------- */
 function osGo(view){
   $('#laptop').dataset.os = view;
+  if (view === 'home' && typeof sxWake === 'function') setTimeout(sxWake, 0);
+  if (view === 'games') renderGames();
   if (view === 'spotify') renderLaptop();
   if (view === 'tracks') renderOsTracks();
 }
@@ -1974,7 +2016,6 @@ function markOsTracks(){
 }
 $('#osTrPlay').addEventListener('click', () => { if (SRC !== 'local') load(idx, true); else togglePlay(); markOsTracks(); });
 document.querySelectorAll('[data-os-go]').forEach(b => b.addEventListener('click', () => osGo(b.dataset.osGo)));
-$('#osTracks').addEventListener('click', () => osGo('tracks'));
 function osClock(){
   const d = new Date();
   $('#osClock').textContent = d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', hour12:false });
@@ -1982,6 +2023,225 @@ function osClock(){
 }
 $('#osMode').addEventListener('click', () => setLights(lit = !lit));   // light/dark is the desk lamp
 osClock(); setInterval(osClock, 30000);
+
+/* ---------- idk∗os home: screens' living background, clock, status line and swelling dock, in pencil ----------
+   The background is one small WebGL2 shader: each look (from screens' HomeLook) makes a soft field of light,
+   and the field is drawn as pencil hatching and contour lines. Ink on paper with the lamp on, chalk on black with it off.
+   It renders at half size, slowly, and stops whenever the laptop isn't showing its home screen. */
+const SX_LOOKS = [
+  { id:'ink', name:'graphite', col:['#9AA3B2', '#E8ECF2', '#5E6878'] },
+  { id:'aurora', name:'aurora', col:['#6A5CFF', '#FF4FA8', '#FF9A4A'] },
+  { id:'dusk', name:'dusk', col:['#5470FF', '#C04FB0', '#FF7A3A'] },
+  { id:'embers', name:'embers', col:['#FFB060', '#FF6A7A', '#FFD27A'] },
+  { id:'breathe', name:'breathe', col:['#5FE0C8', '#7AD7FF', '#B8FFE8'] },
+];
+let sxLook = { on:'ink', off:'aurora' };
+try { Object.assign(sxLook, JSON.parse(localStorage.getItem('idk-sxlook') || '{}')); } catch {}
+const sxCur = () => SX_LOOKS.find(l => l.id === sxLook[body.classList.contains('lights-off') ? 'off' : 'on']) || SX_LOOKS[0];
+const SX_FS = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform float uT; uniform int uLook; uniform float uDark; uniform vec3 uC0, uC1, uC2;
+out vec4 o;
+const float TAU = 6.2831853;
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float bl(vec2 p, vec2 c, float r){ vec2 d = p - c; return exp(-dot(d, d) / (r * r)); }
+float S(float t, float per, float off){ return sin((t / per + off) * TAU); }
+float C(float t, float per, float off){ return cos((t / per + off) * TAU); }
+// x: how much light there is (0..1), y: which of the look's three colours
+vec2 field(vec2 p, float t, float A){
+  if (uLook == 1){                       // aurora: colour drifting on black
+    float a = bl(p, vec2(.22*A + .16*A*S(t,47.,0.), .62 + .22*C(t,61.,0.)), .30);
+    float b = bl(p, vec2(.72*A + .14*A*C(t,53.,.3), .42 + .24*S(t,43.,.1)), .34);
+    float c = bl(p, vec2(.50*A + .22*A*S(t,71.,.6), .80 + .12*S(t,37.,.4)), .24);
+    float d = bl(p, vec2(.88*A + .10*A*S(t,59.,.8), .22 + .16*C(t,67.,.2)), .22);
+    float e = bl(p, vec2(.34*A + .18*A*C(t,83.,.5), .22 + .18*S(t,73.,.7)), .26);
+    float f = a + b + c + d + e;
+    return vec2(min(1., f * .9), (b + d * 2.) / max(f, .001) * .5);
+  }
+  if (uLook == 2){                       // dusk: a slow gradient after sunset
+    float g = (1. - p.y) * .35 + bl(p, vec2(.5*A + .3*A*S(t,113.,0.), .18 + .05*C(t,71.,0.)), .45) * .55 + bl(p, vec2(.15*A + .1*S(t,97.,0.), .85), .35) * .25;
+    return vec2(g, p.y);
+  }
+  if (uLook == 3){                       // embers: warm points rising
+    float f = 0., h = 0.;
+    for (int i = 0; i < 14; i++){
+      float fi = float(i), seed = fract(fi * .6180339887), rise = 34. + mod(fi * 7., 11.) * 3.;
+      float y = fract(t / rise + seed) * 1.5 - .25, x = fract(seed * 1.37) * A + .06 * S(t, 23. + fi * 1.7, seed);
+      float k = bl(p, vec2(x, y), .045 + .03 * fract(seed * 3.1)) * smoothstep(1.25, .7, y);
+      f += k; h += k * fract(seed * 5.);
+    }
+    return vec2(min(1., f * 1.3), h / max(f, .001));
+  }
+  if (uLook == 4){                       // breathe: a flower of light, in and out every ten seconds
+    float cy = mod(t, 10.) / 10., b = cy < .45 ? .5 - .5 * cos(3.14159 * cy / .45) : .5 + .5 * cos(3.14159 * (cy - .45) / .55);
+    float ring = .03 + .11 * b, rot = t / 90. * TAU + b * .6, f = 0.;
+    vec2 c = vec2(A * .5, .56);
+    for (int i = 0; i < 6; i++){ float a = rot + float(i) * TAU / 6.; f += smoothstep(.09 + .085 * b, .0, length(p - c - ring * vec2(cos(a), sin(a)))) * .45; }
+    return vec2(min(1., f), length(p - c) * 3.);
+  }
+  // ink: liquid graphite, slow light on its surface
+  float w = sin(3. * p.x + 2. * sin(2.3 * p.y + t * .07) + 1.5 * sin(length(p - vec2(A * .6, .45)) * 5. - t * .12));
+  float v = smoothstep(.15, .95, .5 + .5 * w) * .85 + .15 * n2(p * 2. + t * .02);
+  return vec2(v, p.x / A);
+}
+float hatch(vec2 px, float ang, float sp, float tone, float wob){
+  vec2 dir = vec2(cos(ang), sin(ang));
+  float s = dot(px, dir) / sp + wob, d = abs(fract(s) - .5) * sp, th = tone * sp * .42;
+  return (1. - smoothstep(th - .7, th + .7, d)) * step(.02, tone);
+}
+void main(){
+  vec2 px = gl_FragCoord.xy, uv = px / uRes; float A = uRes.x / uRes.y;
+  vec2 p = vec2(uv.x * A, uv.y);
+  vec2 fh = field(p, uT, A);
+  float v = clamp(fh.x, 0., 1.);
+  // keep it quiet where the dock and the clock sit, so they read
+  v *= mix(.12, 1., smoothstep(.08, .36, uv.y));
+  v *= mix(1., .18, smoothstep(.56, .74, uv.y) * smoothstep(.62, .3, uv.x));
+  float wob = (n2(px * .045) - .5) * .5;
+  float ink = max(hatch(px, .785, 7., smoothstep(.06, .62, v), wob),
+              max(hatch(px, -.785, 7., smoothstep(.36, .86, v), wob * .8),
+                  hatch(px, .17, 5., smoothstep(.66, 1., v), wob * 1.2)));
+  float c = v * 6. + wob * .25, dc = abs(fract(c) - .5) / max(fwidth(c), 1e-4);
+  ink = max(ink, (1. - smoothstep(.5, 1.6, dc)) * smoothstep(.04, .18, v) * .75);
+  ink *= .6 + .4 * n2(px * vec2(.9, 1.3));                       // pencil grain breaks the lines up
+  float grain = n2(px * .7) * .05 + h21(px) * .03;
+  vec3 col;
+  if (uDark < .5){
+    vec3 paper = vec3(.969, .961, .941) - grain;
+    col = mix(paper, vec3(.09, .085, .08), ink * .9);
+  } else {
+    float k = fh.y;
+    vec3 tint = k < .5 ? mix(uC0, uC1, k * 2.) : mix(uC1, uC2, k * 2. - 1.);
+    vec3 chalk = mix(vec3(.93, .92, .9), tint, .7);
+    col = mix(vec3(.055, .055, .052) + grain * .4, chalk, ink * .95);
+  }
+  o = vec4(col, 1.);
+}`;
+const sx = { gl:null, prog:null, u:{}, raf:0, t0:performance.now() - 7000, last:0 };
+function sxInit(){
+  const cv = $('#sxLook'), gl = cv.getContext('webgl2', { antialias:false, alpha:false, powerPreference:'low-power' });
+  if (!gl) return false;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn('idk∗os look', gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, SX_FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+  gl.useProgram(pr);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  ['uRes', 'uT', 'uLook', 'uDark', 'uC0', 'uC1', 'uC2'].forEach(n => sx.u[n] = gl.getUniformLocation(pr, n));
+  sx.gl = gl; sx.prog = pr; return true;
+}
+const hex3 = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+function sxDraw(){
+  const gl = sx.gl; if (!gl) return;
+  const L = sxCur(), cv = gl.canvas;
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.uniform2f(sx.u.uRes, cv.width, cv.height); gl.uniform1f(sx.u.uT, (performance.now() - sx.t0) / 1000);
+  gl.uniform1i(sx.u.uLook, SX_LOOKS.indexOf(L) === 0 ? 0 : SX_LOOKS.indexOf(L));
+  gl.uniform1f(sx.u.uDark, body.classList.contains('lights-off') ? 1 : 0);
+  ['uC0', 'uC1', 'uC2'].forEach((n, i) => gl.uniform3fv(sx.u[n], hex3(L.col[i])));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+// it only moves while it can be seen: laptop on its home screen, no room open, the camera still, the tab in front
+function sxLive(){
+  return $('#laptop').dataset.os === 'home' && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
+}
+function sxLoop(t){
+  sx.raf = 0;
+  if (!sxLive()) return;
+  const fps = inRoom === 'screen-laptop' ? 30 : 12;
+  if (t - sx.last >= 1000 / fps - 2){ sx.last = t; sxDraw(); }
+  sx.raf = requestAnimationFrame(sxLoop);
+}
+function sxWake(){ if (!sx.raf && sx.gl) sx.raf = requestAnimationFrame(sxLoop); }
+['visibilitychange'].forEach(ev => document.addEventListener(ev, sxWake));
+setInterval(sxWake, 1500);                                      // picks the loop back up after zooms and rooms
+function sxLookUI(){ $('#sxLookName').textContent = sxCur().name; if (sx.gl) sxDraw(); }
+$('#sxLookBtn').addEventListener('click', () => {
+  const k = body.classList.contains('lights-off') ? 'off' : 'on', i = SX_LOOKS.findIndex(l => l.id === sxLook[k]);
+  sxLook[k] = SX_LOOKS[(i + 1) % SX_LOOKS.length].id;
+  try { localStorage.setItem('idk-sxlook', JSON.stringify(sxLook)); } catch {}
+  sxLookUI();
+});
+
+// the dock: like screens, the item with focus swells and its neighbours lean in
+const SX_DOCK = [
+  { k:'spotify', go:() => osGo('spotify') },
+  { k:'my tracks', go:() => osGo('tracks') },
+  { k:'games', go:() => osGo('games') },
+  { k:'videos', go:() => openVideos() },
+  { k:'wardrobe', room:'tees' },
+  { k:'archive', room:'archive' },
+  { k:'about', room:'about' },
+];
+const sxD = { focus:0, x:0, raf:0, btns:[] };
+function sxDockBuild(){
+  const nav = el('div', 'sx-track'); $('#sxDock').appendChild(nav); sxD.track = nav;
+  SX_DOCK.forEach((d, i) => {
+    const b = el('button'); b.type = 'button'; b.dataset.i = String(i);
+    b.innerHTML = `<i class="pl"></i>${d.k}<svg class="u" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 40 3, 80 14, 118 8 S 172 5, 197 9"/></svg>`;
+    b.addEventListener('mouseenter', () => sxFocus(i));
+    b.addEventListener('focus', () => sxFocus(i));
+    b.addEventListener('click', () => sxOpen(i));
+    nav.appendChild(b); sxD.btns.push(b);
+  });
+  sxFocus(0, true);
+}
+function sxOpen(i){
+  const d = SX_DOCK[i]; sxFocus(i);
+  if (d.go) return d.go();
+  back(); setTimeout(() => go(d.room), reduce ? 0 : 700);
+}
+function sxFocus(i, now){
+  sxD.focus = Math.max(0, Math.min(SX_DOCK.length - 1, i));
+  sxD.btns.forEach((b, k) => b.classList.toggle('f', k === sxD.focus));
+  if (now || reduce){ sxD.x = sxD.focus; sxDockLay(); return; }
+  if (!sxD.raf) sxD.raf = requestAnimationFrame(sxDockStep);
+}
+function sxDockLay(){
+  sxD.btns.forEach((b, i) => {
+    const d = (i - sxD.x) / 1.15, m = Math.exp(-.5 * d * d);
+    b.style.fontSize = (32 + 56 * m).toFixed(1) + 'px';
+    b.style.opacity = (.38 + .62 * m).toFixed(3);
+  });
+  // slide the row so the focus sits in the middle; between items it glides with the spring
+  const k = Math.floor(sxD.x), f = sxD.x - k, a = sxD.btns[k], b = sxD.btns[Math.min(k + 1, sxD.btns.length - 1)];
+  const mid = (el) => el.offsetLeft + el.offsetWidth / 2, c = mid(a) + (mid(b) - mid(a)) * f;
+  sxD.track.style.transform = `translateX(${(720 - c).toFixed(1)}px)`;
+}
+function sxDockStep(){
+  sxD.raf = 0; sxD.x += (sxD.focus - sxD.x) * .2;
+  if (Math.abs(sxD.focus - sxD.x) < .005) sxD.x = sxD.focus; else sxD.raf = requestAnimationFrame(sxDockStep);
+  sxDockLay();
+}
+addEventListener('keydown', (e) => {
+  if (inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight'){ e.preventDefault(); sxFocus(sxD.focus + 1); }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); sxFocus(sxD.focus - 1); }
+  if (e.key === 'Enter'){ e.preventDefault(); sxOpen(sxD.focus); }
+});
+// the clock and the status line, like screens' "sun 29 nov · remote ready"
+function sxStatus(){
+  const d = new Date();
+  $('#sxClock').textContent = d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', hour12:false });
+  const day = d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }).toLowerCase().replace(',', '');
+  const t = TRACKS[idx], videoOn = typeof monVideoOn === 'function' && monVideoOn() && !$('#mvVideo').paused;
+  let now = 'nothing playing';
+  if (SRC === 'spotify' && !SP.paused) now = '♪ ' + $('#trackTitle').textContent;
+  else if (SRC === 'local' && playing && t) now = '♪ ' + t.title;
+  else if (videoOn) now = '▶ ' + ($('#mvTitle').textContent || 'a video');
+  const line = $('#sxLine'); line.innerHTML = '';
+  [day, now, body.classList.contains('lights-off') ? 'lamp off' : 'lamp on'].forEach((s, i) => { if (i) line.appendChild(el('span', 'dot', '·')); line.appendChild(el('span', null, s)); });
+  const ital = el('i', null, '(wip)'); line.appendChild(el('span', 'dot', '·')); line.appendChild(el('span', null, 'idk∗os')); line.appendChild(ital);
+  // a dot over whatever is playing
+  sxD.btns.forEach((b, i) => b.classList.toggle('on', (i === 0 && SRC === 'spotify' && SP && !SP.paused) || (i === 1 && SRC === 'local' && playing) || (i === 3 && videoOn)));
+}
+sxDockBuild();
+if (sxInit()){ sxLookUI(); sxWake(); }
+sxStatus(); setInterval(sxStatus, 2000);
 setInterval(() => {   // the menu bar shows what the player at the bottom is playing
   const t = $('#trackTitle').textContent;
   $('#osNow').textContent = playing ? t : 'Nothing playing';
