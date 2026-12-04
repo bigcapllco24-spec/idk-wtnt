@@ -365,6 +365,90 @@ body:not(.screen-mode) #laptop .os-tr .eq i{animation-play-state:paused}
 .sx-hint{position:absolute;left:0;right:0;bottom:36px;text-align:center;z-index:1;font:18px 'Special Elite',monospace;color:var(--os-dim);opacity:0;transition:opacity .4s}
 body.screen-mode #laptop.active .sx-hint{opacity:1}
 .sx-games{padding:30px 36px;overflow:auto}
+/* ---------- the laptop's skins, after screens: cinema, ambient and quiet (quiet is the clock-and-dock home above).
+   Same structure as the TV (top bar, hero, a "pick up where you left off" row, apps below; ambient puts the row on a
+   shelf over your photos), drawn in the WIP style: ink lines on paper, chalk on black. */
+.sk{position:absolute;inset:0;display:none;color:var(--os-ink);overflow:hidden;overflow:clip}
+#laptop[data-skin="cinema"] .sk,#laptop[data-skin="ambient"] .sk{display:block}
+#laptop:not([data-skin="quiet"]) .sx-top,#laptop:not([data-skin="quiet"]) .sx-dock,#laptop:not([data-skin="quiet"]) .sx-ctl,#laptop:not([data-skin="quiet"]) .sx-hint{display:none}
+.sk-back{position:absolute;inset:0}
+.sk-art{position:absolute;top:-3%;height:106%;object-fit:cover;opacity:0;transition:opacity 1.4s ease;filter:grayscale(1) contrast(1.06) brightness(1.03)}
+body.lights-off .sk-art{filter:brightness(.78) saturate(.9)}
+.sk-art.on{opacity:1;animation:sxDrift 20s ease-in-out infinite alternate}
+#laptop[data-skin="cinema"] .sk-art{left:32%;width:70%}
+#laptop[data-skin="ambient"] .sk-art{left:-3%;width:106%}
+/* scrims: fade the picture into the page so the words read */
+.sk-scrim{position:absolute;inset:0;pointer-events:none}
+#laptop[data-skin="cinema"] .sk-scrim{background:linear-gradient(90deg,var(--os-bg) 30%,transparent 62%),linear-gradient(0deg,var(--os-bg) 4%,transparent 46%)}
+#laptop[data-skin="ambient"] .sk-scrim{background:radial-gradient(ellipse 60% 50% at 18% 26%,color-mix(in srgb,var(--os-bg) 78%,transparent) 0,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--os-bg) 55%,transparent) 0,transparent 24%,transparent 50%,color-mix(in srgb,var(--os-bg) 75%,transparent) 100%)}
+#laptop[data-skin="ambient"]:not(.skph) .sk-scrim{background:none}
+.sk-page{position:absolute;inset:0;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+/* top bar: time · menu · now playing */
+.sk-bar{position:absolute;left:64px;right:64px;top:40px;display:flex;align-items:center;gap:24px;font:22px 'Special Elite',monospace}
+.sk-time{font:400 34px/1 'Cabin Sketch',var(--sans);min-width:110px}
+.sk-menu{flex:1;display:flex;justify-content:center;gap:8px}
+.sk-menu button,.sk-pill{position:relative;height:46px;padding:0 20px;border:0;background:none;color:var(--os-ink);font:21px 'Special Elite',monospace;cursor:pointer}
+.sk-menu button::before{content:"";position:absolute;inset:0;border:2px solid var(--os-ink);border-radius:24px 20px 26px 22px / 22px 26px 20px 24px;opacity:0;transition:opacity .2s}
+.sk-menu button.cur::before{opacity:.35}
+.sk-menu button.f::before{opacity:1;border-width:3px}
+.sk-menu button.f{background:var(--os-ink);color:var(--os-bg);border-radius:24px 20px 26px 22px / 22px 26px 20px 24px}
+.sk-now{min-width:110px;max-width:320px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--os-dim);display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.sk-now .bars{display:inline-flex;gap:3px;align-items:flex-end;height:16px}
+.sk-now .bars i{width:3px;background:currentColor;border-radius:2px;animation:osEq .9s ease-in-out infinite alternate}
+.sk-now .bars i:nth-child(2){animation-delay:-.3s}.sk-now .bars i:nth-child(3){animation-delay:-.6s}
+body:not(.screen-mode) .sk-now .bars i{animation-play-state:paused}
+/* cinema hero */
+.sk-hero{position:absolute;left:64px;top:168px;width:720px;transition:opacity .4s}
+.sk-eye{font:18px 'Special Elite',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--os-dim)}
+.sk-title{margin:10px 0 0;font:400 96px/1 'Cabin Sketch',var(--sans);letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sk-sub{margin:16px 0 0;font:24px 'Special Elite',monospace;max-width:none}
+.sk-hint{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font:20px 'Gochi Hand',cursive;color:var(--os-dim);font-size:26px}
+.sk-hint kbd{font:15px 'Special Elite',monospace;padding:2px 8px;border:1.5px solid currentColor;border-radius:6px}
+#laptop[data-skin="ambient"] .sk-hero{display:none}
+/* the row of cards */
+.sk-lbl{display:block;margin:0 0 14px 64px;font:17px 'Special Elite',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--os-dim)}
+.sk-row{position:absolute;left:0;right:0;top:530px}
+.sk-cards,.sk-tiles{display:flex;gap:26px;padding:10px 64px;transition:transform .45s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.sk-card{position:relative;flex:0 0 auto;width:300px;border:0;background:none;padding:0;color:var(--os-ink);text-align:left;cursor:pointer;transition:transform .25s ease,opacity .25s}
+.sk-card .pic{position:relative;display:block;height:169px;border-radius:16px 20px 14px 18px / 18px 14px 20px 16px;overflow:hidden;background:var(--os-bg)}
+.sk-card .pic::after{content:"";position:absolute;inset:0;border:2.5px solid var(--os-ink);border-radius:inherit}
+.sk-card .pic img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05)}
+body.lights-off .sk-card .pic img{filter:brightness(.85)}
+.sk-card .pic.none{background:repeating-linear-gradient(45deg,transparent 0 9px,color-mix(in srgb,var(--os-ink) 22%,transparent) 9px 11px),var(--os-bg)}
+.sk-card .pic .ini{position:absolute;inset:0;display:grid;place-items:center;font:400 64px 'Cabin Sketch',var(--sans)}
+.sk-card .chip{position:absolute;left:10px;top:10px;padding:3px 10px;background:var(--os-bg);border:1.5px solid var(--os-ink);border-radius:12px;font:14px 'Special Elite',monospace;letter-spacing:.06em;z-index:1}
+.sk-card b{display:block;margin-top:14px;font:24px 'Special Elite',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-card small{display:block;margin-top:4px;font:18px 'Special Elite',monospace;color:var(--os-dim)}
+.sk-card .u{position:absolute;left:0;width:100%;bottom:-14px;height:14px;opacity:0;overflow:visible}
+.sk-card .u path{fill:none;stroke:var(--os-ink);stroke-width:3;stroke-linecap:round}
+.sk.row-cards .sk-cards .sk-card:not(.f),.sk.row-apps .sk-tiles .sk-card:not(.f){opacity:.6}
+.sk-card.f{transform:scale(1.06)}
+.sk-card.f .pic::after{border-width:4px;box-shadow:4px 5px 0 0 var(--os-ink)}
+.sk-card.f .u{opacity:1}
+/* apps: tiles with the name, below the fold until you press down */
+.sk-apps{position:absolute;left:0;right:0;top:880px}
+.sk-tiles .sk-card{width:230px}
+.sk-tiles .sk-card .pic{height:130px}
+.sk-tiles .sk-card .pic .ini{font-size:36px;padding:0 12px;text-align:center}
+#laptop[data-skin="cinema"] .sk.row-apps .sk-page{transform:translateY(-330px)}
+#laptop[data-skin="cinema"] .sk.row-apps .sk-hero{opacity:0}
+/* ambient: big time over the photo, the cards on a glass shelf at the bottom, every app under it */
+#laptop[data-skin="ambient"] .sk-bar .sk-time{display:none}
+.sk-big{display:none;position:absolute;left:64px;top:110px}
+#laptop[data-skin="ambient"] .sk-big{display:block}
+.sk-big b{display:block;font:400 150px/0.9 'Cabin Sketch',var(--sans)}
+.sk-big small{display:block;margin-top:12px;font:24px 'Special Elite',monospace}
+#laptop[data-skin="ambient"] .sk-row{top:auto;bottom:54px;left:40px;right:40px;padding:18px 0 22px;border-radius:30px 24px 34px 26px / 26px 34px 24px 30px;
+  background:color-mix(in srgb,var(--os-bg) 72%,transparent);box-shadow:inset 0 0 0 2.5px var(--os-ink)}
+#laptop[data-skin="ambient"] .sk-row .sk-lbl{margin-left:28px}
+#laptop[data-skin="ambient"] .sk-cards{padding:8px 28px}
+#laptop[data-skin="ambient"] .sk-card{width:236px}
+#laptop[data-skin="ambient"] .sk-card .pic{height:133px}
+#laptop[data-skin="ambient"] .sk-apps{top:930px;padding:0 0 40px}
+#laptop[data-skin="ambient"] .sk-tiles{flex-wrap:wrap;transform:none!important}
+#laptop[data-skin="ambient"] .sk.row-apps .sk-page{transform:translateY(-480px)}
+/* the skin picker in settings */
+.sx-skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 /* settings: a sheet that slides in on the right, so the look stays visible behind it while you choose */
 .sx-gear{padding:0;width:48px;justify-content:center}
 .sx-gear svg{width:24px;height:24px}
@@ -1031,6 +1115,17 @@ body.intro .player{transform:translateY(110%)}
 
       <div class="os-view" data-view="home">
         <canvas class="sx-look" id="sxLook" width="720" height="450" aria-hidden="true"></canvas>
+        <div class="sk" id="sk">
+          <div class="sk-back"><img class="sk-art" alt=""><img class="sk-art" alt=""><div class="sk-scrim"></div></div>
+          <div class="sk-page">
+            <header class="sk-bar"><b class="sk-time" id="skTime"></b><nav class="sk-menu" id="skMenu" aria-label="Menu"></nav><span class="sk-now" id="skNow"></span></header>
+            <div class="sk-big"><b id="skBigTime"></b><small id="skBigDate"></small></div>
+            <section class="sk-hero"><small class="sk-eye" id="skEye"></small><h2 class="sk-title" id="skTitle"></h2><p class="sk-sub" id="skSub"></p>
+              <span class="sk-hint"><kbd>enter</kbd> to open · <kbd>↓</kbd> apps · <kbd>↑</kbd> menu</span></section>
+            <section class="sk-row"><small class="sk-lbl">pick up where you left off</small><div class="sk-cards" id="skCards"></div></section>
+            <section class="sk-apps"><small class="sk-lbl">apps</small><div class="sk-tiles" id="skTiles"></div></section>
+          </div>
+        </div>
         <div class="sx-amb" aria-hidden="true"><img class="sx-ph" alt=""><img class="sx-ph" alt="">
           <div class="sx-amb-c"><b id="sxAmbClock"></b><small id="sxAmbCap"></small>
             <span class="sx-amb-now" id="sxAmbNow"><span class="bars"><i></i><i></i><i></i></span><em></em></span></div></div>
@@ -1046,14 +1141,15 @@ body.intro .player{transform:translateY(110%)}
         <nav class="sx-dock" id="sxDock" aria-label="Apps"></nav>
         <aside class="sx-set" id="sxSet" aria-label="Settings">
           <div class="sx-set-top"><b>settings</b><button class="sx-x" id="sxSetX" aria-label="Close settings">✕</button></div>
-          <div class="sx-set-sec"><div class="sx-set-l">look <i>lamp on and lamp off keep their own</i></div><div class="sx-looks" id="sxLooks"></div></div>
+          <div class="sx-set-sec"><div class="sx-set-l">skin <i>the whole home screen</i></div><div class="sx-looks sx-skins" id="sxSkins"></div></div>
+          <div class="sx-set-sec"><div class="sx-set-l">look <i>quiet's living colour, and behind the others when there's no picture</i></div><div class="sx-looks" id="sxLooks"></div></div>
           <div class="sx-set-sec"><div class="sx-set-l">lamp</div><div class="sx-seg" data-set="lamp"><button data-v="on">on · ink</button><button data-v="off">off · chalk</button></div></div>
-          <div class="sx-set-sec"><div class="sx-set-l">ambient mode <i>your photos and art, and a clock</i></div>
-            <button class="sx-big" id="sxAmbNow">start ambient now</button>
+          <div class="sx-set-sec"><div class="sx-set-l">screensaver <i>your photos and art drift by, with a clock</i></div>
+            <button class="sx-big" id="sxAmbNow">start the screensaver</button>
             <div class="sx-seg" data-set="amb"><span>starts after</span><button data-v="30000">30 s</button><button data-v="60000">1 min</button><button data-v="300000">5 min</button><button data-v="0">never</button></div></div>
           <div class="sx-set-sec"><div class="sx-set-l">clock</div><div class="sx-seg" data-set="h12"><button data-v="0">24 h</button><button data-v="1">12 h</button></div></div>
         </aside>
-        <div class="sx-hint">← → to move · enter to open · a for ambient mode</div>
+        <div class="sx-hint">← → to move · enter to open · s for the screensaver</div>
       </div>
 
       <div class="os-view" data-view="games"><div class="os-win">
@@ -2279,10 +2375,11 @@ function sxDockStep(){
 }
 addEventListener('keydown', (e) => {
   if (inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (sk.skin !== 'quiet' && /^Arrow|^Enter$/.test(e.key)) return;
   if (e.key === 'ArrowRight'){ e.preventDefault(); sxFocus(sxD.focus + 1); }
   if (e.key === 'ArrowLeft'){ e.preventDefault(); sxFocus(sxD.focus - 1); }
   if (e.key === 'Enter'){ e.preventDefault(); sxOpen(sxD.focus); }
-  if (e.key === 'a' || e.key === 'A'){ clearTimeout(amb.t); if (amb.on) ambPoke(); else ambOn(); }
+  if (e.key === 's' || e.key === 'S'){ clearTimeout(amb.t); if (amb.on) ambPoke(); else ambOn(); }
 });
 // the clock and the status line, like screens' "sun 29 nov · remote ready"
 function sxStatus(){
@@ -2316,6 +2413,9 @@ function sxSetUI(){
   const box = $('#sxLooks'); box.innerHTML = '';
   SX_LOOKS.forEach(L => { const b = el('button'); b.setAttribute('aria-pressed', String(sxLook[k] === L.id)); b.append(el('b', null, L.name), el('small', null, SX_BLURB[L.id]));
     b.addEventListener('click', () => { sxLook[k] = L.id; try { localStorage.setItem('idk-sxlook', JSON.stringify(sxLook)); } catch {} sxLookUI(); sxSetUI(); }); box.appendChild(b); });
+  const sb = $('#sxSkins'); sb.innerHTML = '';
+  SK_LIST.forEach(S => { const b = el('button'); b.setAttribute('aria-pressed', String(sk.skin === S.id)); b.append(el('b', null, S.id), el('small', null, S.blurb));
+    b.addEventListener('click', () => { skSetSkin(S.id); sxSetUI(); }); sb.appendChild(b); });
   const pick = (name, val) => document.querySelectorAll(`.sx-seg[data-set="${name}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(val))));
   pick('lamp', k); pick('amb', sxSet.amb); pick('h12', sxSet.h12 ? 1 : 0);
 }
@@ -2338,6 +2438,7 @@ function ambPoke(){
 }
 async function ambOn(){
   if ($('#laptop').dataset.os !== 'home' || document.hidden){ ambPoke(); return; }
+  if (sk.skin === 'ambient' && $('#laptop').classList.contains('skph')) return;   // its photos are already the home, as on the TV
   try { const items = await library(); amb.list = items.filter(i => (i.type === 'photo' || i.type === 'art') && /^image\//.test(i.fileType || 'image/')).map(i => ({ src: i.type === 'photo' || i.type === 'art' ? i.url : i.cover, cap: i.title, at: i.createdAt })); } catch { amb.list = []; }
   amb.on = true; $('#laptop').classList.add('amb'); $('.sx-amb').classList.toggle('ph', amb.list.length > 0);
   sxStatus(); if (amb.list.length) ambNext(); else { $('#sxAmbCap').textContent = sxCur().name; sxWake(); }
@@ -2359,10 +2460,129 @@ function ambNext(){
 // waking up: any mouse movement while you're zoomed in on the laptop, or pointing at it on the desk
 ['pointermove', 'pointerdown', 'wheel'].forEach(ev => addEventListener(ev, () => { if (inRoom === 'screen-laptop') ambPoke(); }, { passive:true }));
 document.querySelectorAll('[data-focus="laptop"]').forEach(h => h.addEventListener('pointerenter', ambPoke));
-addEventListener('keydown', (e) => { if (inRoom === 'screen-laptop' && e.key !== 'a' && e.key !== 'A') ambPoke(); });   // A is ambient's own key
+addEventListener('keydown', (e) => { if (inRoom === 'screen-laptop' && e.key !== 's' && e.key !== 'S') ambPoke(); });   // S is the screensaver's own key
 ambPoke();
 
+
+/* ---------- skins (cinema · ambient · quiet), after screens' skins branch ---------- */
+const SK_LIST = [
+  { id:'cinema', blurb:'what you were watching, big. one row to pick up where you left off, apps below.' },
+  { id:'ambient', blurb:'your photos are home. the time, and the same rows on glass.' },
+  { id:'quiet', blurb:'the time, living colour and a row of app names. the lightest.' },
+];
+const SK_MENU = [
+  { k:'home', go:() => skFocus('cards', 0) },
+  { k:'music', go:() => osGo('tracks') },
+  { k:'spotify', go:() => osGo('spotify') },
+  { k:'videos', go:() => openVideos() },
+  { k:'games', go:() => osGo('games') },
+  { k:'settings', go:() => sxSetOpen(true) },
+];
+const sk = { skin:'cinema', row:'cards', col:{ menu:0, cards:0, apps:0 }, cards:[], art:0 };
+try { const v = localStorage.getItem('idk-skin'); if (SK_LIST.some(s => s.id === v)) sk.skin = v; } catch {}
+const skRoot = () => $('#sk');
+function skSetSkin(id){
+  sk.skin = id; try { localStorage.setItem('idk-skin', id); } catch {}
+  $('#laptop').dataset.skin = id; sk.row = 'cards'; skRender(); ambPoke(); sxWake();
+}
+// what the "pick up where you left off" row holds: your newest work first
+async function skCards(){
+  let items = []; try { items = await library(); } catch {}
+  const kinds = { track:'music', video:'video', photo:'photo', art:'art', tee:'wardrobe', project:'project' };
+  const out = items.filter(i => kinds[i.type]).slice(0, 12).map(i => ({
+    id:i.id, kind:kinds[i.type], title:i.title,
+    sub: i.type === 'track' ? plural(i.views || 0, 'play') : i.type === 'video' ? plural(i.views || 0, 'view') : (i.createdAt ? new Date(i.createdAt).toLocaleDateString('en-GB', { day:'numeric', month:'short' }).toLowerCase() : ''),
+    art: i.cover || ((i.type === 'photo' || i.type === 'art') ? i.url : ''),
+    go: () => {
+      if (i.type === 'track'){ const k = TRACKS.findIndex(t => t.id === i.id); if (k >= 0) load(k, true); osGo('tracks'); }
+      else if (i.type === 'video') openVideos(i.id, true);
+      else { back(); setTimeout(() => go(i.type === 'photo' ? 'photos' : i.type === 'art' ? 'art' : i.type === 'tee' ? 'tees' : 'archive'), reduce ? 0 : 700); }
+    },
+  }));
+  if (!out.length) out.push({ kind:'music', title:'nothing up yet', sub:'start with my tracks', art:'', go:() => osGo('tracks') });
+  return out;
+}
+const SK_U = '<svg class="u" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8 C 40 2, 80 13, 118 7 S 172 4, 197 8"/></svg>';
+function skCard(c, i, row){
+  const b = el('button', 'sk-card'); b.type = 'button'; b.dataset.row = row; b.dataset.i = String(i);
+  const pic = el('span', 'pic' + (c.art ? '' : ' none'));
+  if (c.art){ const im = el('img'); im.src = c.art; im.alt = ''; im.loading = 'lazy'; pic.appendChild(im); }
+  else pic.appendChild(el('span', 'ini', c.icon || (c.title || '?').slice(0, 1)));
+  if (c.kind && row === 'cards') pic.appendChild(el('span', 'chip', c.kind));
+  b.append(pic);
+  if (row === 'cards'){ b.appendChild(el('b', null, c.title)); b.appendChild(el('small', null, c.sub || '')); }
+  b.insertAdjacentHTML('beforeend', SK_U);
+  b.addEventListener('mouseenter', () => skFocus(row, i));
+  b.addEventListener('click', () => { skFocus(row, i); c.go(); });
+  return b;
+}
+async function skRender(){
+  const root = skRoot(); if (!root || sk.skin === 'quiet') return;
+  sk.cards = await skCards();
+  const cards = $('#skCards'); cards.innerHTML = ''; sk.cards.forEach((c, i) => cards.appendChild(skCard(c, i, 'cards')));
+  const tiles = $('#skTiles'); tiles.innerHTML = '';
+  SX_DOCK.forEach((d, i) => tiles.appendChild(skCard({ title:d.k, icon:d.k, go:() => sxOpen(i) }, i, 'apps')));
+  const menu = $('#skMenu'); menu.innerHTML = '';
+  SK_MENU.forEach((m, i) => { const b = el('button', i === 0 ? 'cur' : '', m.k); b.type = 'button';
+    b.addEventListener('mouseenter', () => skFocus('menu', i)); b.addEventListener('click', () => { skFocus('menu', i); m.go(); }); menu.appendChild(b); });
+  skAmbient(); skFocus(sk.row, sk.col[sk.row], true);
+}
+function skFocus(row, i, quiet){
+  const n = row === 'menu' ? SK_MENU.length : row === 'cards' ? sk.cards.length : SX_DOCK.length;
+  sk.row = row; sk.col[row] = Math.max(0, Math.min(n - 1, i));
+  const root = skRoot(); root.classList.toggle('row-cards', row === 'cards'); root.classList.toggle('row-apps', row === 'apps');
+  root.querySelectorAll('.sk-card').forEach(b => b.classList.toggle('f', b.dataset.row === row && +b.dataset.i === sk.col[row]));
+  root.querySelectorAll('#skMenu button').forEach((b, k) => b.classList.toggle('f', row === 'menu' && k === sk.col.menu));
+  // slide each row so the focused card stays in view
+  const slide = (id, w, k) => { const tr = $(id); if (tr) tr.style.transform = `translateX(${-Math.max(0, k - 1) * w}px)`; };
+  slide('#skCards', sk.skin === 'ambient' ? 262 : 326, sk.col.cards);
+  if (sk.skin === 'cinema') slide('#skTiles', 256, sk.col.apps);
+  // cinema's hero is whatever card has focus, over its own picture
+  const c = sk.cards[sk.col.cards];
+  if (c && sk.skin === 'cinema'){
+    $('#skEye').textContent = c.kind + ' · ' + (c.kind === 'music' ? 'play' : 'open');
+    $('#skTitle').textContent = c.title; $('#skSub').textContent = c.sub || '';
+    skArt(c.art);
+  }
+}
+// two picture layers that crossfade (cinema: the focused card's art; ambient: your photos and art, one by one)
+function skArt(src){
+  const ims = document.querySelectorAll('.sk-art');
+  $('#laptop').classList.toggle('skph', !!src);
+  if (!src){ ims.forEach(im => im.classList.remove('on')); return; }
+  const cur = ims[sk.art]; if (cur.classList.contains('on') && cur.getAttribute('src') === src) return;
+  const nx = ims[sk.art ^= 1], pv = ims[sk.art ^ 1];
+  nx.onload = () => { nx.classList.add('on'); pv.classList.remove('on'); }; nx.src = src;
+}
+let skAmbT = 0;
+async function skAmbient(){
+  clearTimeout(skAmbT); if (sk.skin !== 'ambient') return;
+  let items = []; try { items = await library(); } catch {}
+  const pics = items.filter(i => i.type === 'photo' || i.type === 'art').map(i => i.url);
+  if (!pics.length){ skArt(''); return; }
+  let k = 0; const step = () => { if (sk.skin !== 'ambient') return; skArt(pics[k++ % pics.length]); skAmbT = setTimeout(step, 12000); };
+  step();
+}
+// the remote: ← → along a row, ↑ ↓ between the menu, the row and the apps, enter opens
+addEventListener('keydown', (e) => {
+  if (inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || sk.skin === 'quiet' || $('#laptop').classList.contains('set') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const order = ['menu', 'cards', 'apps'], r = order.indexOf(sk.row);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); skFocus(sk.row, sk.col[sk.row] + (e.key === 'ArrowRight' ? 1 : -1)); }
+  else if (e.key === 'ArrowDown' && r < 2){ e.preventDefault(); skFocus(order[r + 1], sk.col[order[r + 1]]); }
+  else if (e.key === 'ArrowUp' && r > 0){ e.preventDefault(); skFocus(order[r - 1], sk.col[order[r - 1]]); }
+  else if (e.key === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation();
+    if (sk.row === 'menu') SK_MENU[sk.col.menu].go(); else if (sk.row === 'cards') sk.cards[sk.col.cards] && sk.cards[sk.col.cards].go(); else sxOpen(sk.col.apps); }
+}, true);
+function skTick(){
+  const d = new Date(), t = $('#sxClock').textContent;
+  $('#skTime').textContent = t; $('#skBigTime').textContent = t;
+  $('#skBigDate').textContent = d.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }).toLowerCase().replace(',', '');
+  const now = $('#sxAmbNow em') ? $('#sxAmbNow em').textContent : '', on = $('#sxAmbNow') && $('#sxAmbNow').classList.contains('on');
+  $('#skNow').innerHTML = ''; if (on){ const b = el('span', 'bars'); b.append(el('i'), el('i'), el('i')); $('#skNow').append(b, el('span', null, now)); }
+}
+
 sxDockBuild();
+$('#laptop').dataset.skin = sk.skin; skRender(); setInterval(skTick, 2000); setTimeout(skTick, 50);
 if (sxInit()){ sxLookUI(); sxWake(); }
 sxStatus(); setInterval(sxStatus, 2000);
 setInterval(() => {   // the menu bar shows what the player at the bottom is playing
