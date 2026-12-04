@@ -58,6 +58,12 @@ body.inside .now,body.inside #dock,body.inside .hint,body.inside .top{opacity:0;
 .list small{font-size:14px;color:var(--dim);white-space:nowrap}
 .list button.on small{color:inherit;opacity:.8}
 .empty{color:var(--dim)}
+.sec{margin:18px 0 8px;font:400 26px/1 'Cabin Sketch',sans-serif}
+.nowp{margin:0 0 6px;padding:8px 12px;border:2px dashed var(--ink);border-radius:12px 16px 10px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .th{width:40px;height:40px;object-fit:cover;border-radius:6px;flex:0 0 auto;filter:grayscale(1)}
+body.dark .list .th{filter:none}
+.list button{align-items:center}
+.list button b{flex:1}
 .btn{display:inline-block;margin-top:10px;padding:10px 18px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:22px 18px 24px 20px}
 #back{position:fixed;left:28px;top:28px;opacity:0;pointer-events:none;transition:opacity .4s}
 body.inside #back{opacity:1;pointer-events:auto}

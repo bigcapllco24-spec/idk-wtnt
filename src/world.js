@@ -127,7 +127,7 @@ world('music', 'music', 18, -8, (g) => {               // a turntable on a hill,
   [-1, 1].forEach(s => { const sp = M(box(.18, .36, .18), mat('music', .9)); sp.position.set(s * .5, .28, -.08); g.add(sp);
     const cone = new THREE.Mesh(cyl(.06, .06, .02, 18), mat('music', .3, .4)); cone.rotation.x = Math.PI / 2; cone.position.set(0, .03, .1); sp.add(cone); });
   for (let i = 0; i < 4; i++){ const nn = M(new THREE.SphereGeometry(.035, 10, 8), mat('music', .3, .6)); nn.position.set(-.1 + i * .08, .5 + i * .1, 0); nn.visible = false; g.add(nn); notes.push(nn); }
-}, 'your tracks, on the turntable');
+}, 'your tracks and spotify, on the turntable');
 
 world('videos', 'videos', -10, 50, (g) => {            // a drive-in screen
   const base = M(cyl(.55, .7, .12, 24), mat('videos', .7)); base.position.y = .02; g.add(base);
@@ -234,7 +234,9 @@ async function loadItems(){
   try { const r = await fetch('/api/items'); if (r.ok){ ITEMS = (await r.json()).items || []; return; } } catch {}
   ITEMS = SAMPLE;
 }
-let GAMES = [];
+let GAMES = [], SHELF = [];
+// spotify playlists: from the desk when we live in the laptop, else straight from the site
+async function loadShelf(){ if (EMBED) return; try { SHELF = (await (await fetch('/api/spotify/public')).json()).items || []; } catch {} }
 async function loadGames(){ try { GAMES = (await (await fetch('apps/apps.json')).json()).apps || []; } catch {} }
 const texLoader = new THREE.TextureLoader();
 function putImage(mesh, url, aspectFit){
@@ -264,6 +266,11 @@ function playTrack(it){
   if (!it.url){ toast('this one is a sample'); return; }
   if (playingTrack === it.id && !audio.paused){ audio.pause(); return; }
   video.pause(); audio.src = it.url; audio.play().catch(() => {}); playingTrack = it.id;
+}
+// a spotify playlist: the desk plays it (yours in full, or Spotify's player on the monitor for visitors)
+function playSpotify(it){
+  if (EMBED){ toDesk({ type: 'spotify', id: it.id }); video.pause(); music.spotify = it.id; return; }
+  if (it.url) window.open(it.url, '_blank', 'noopener');
 }
 function playVideo(it){
   if (!it.url){ toast('this one is a sample'); return; }
@@ -320,14 +327,23 @@ function renderPanel(){
   const p = $('#panel'), body = $('#panelBody'); if (!inside){ p.classList.remove('on'); return; }
   const w = WORLDS.find(x => x.key === inside); p.classList.add('on');
   $('#panelTitle').textContent = w.name; $('#panelLine').textContent = w.line; body.innerHTML = '';
-  const list = (items, onPick, isOn, sub) => {
+  const list = (items, onPick, isOn, sub, img) => {
     if (!items.length){ body.appendChild(el('p', 'empty', 'nothing here yet.')); return; }
     const ol = el('ol', 'list'); items.forEach(it => { const b = el('button', isOn(it) ? 'on' : ''); b.type = 'button';
-      b.append(el('b', null, it.title), el('small', null, sub(it))); b.addEventListener('click', () => onPick(it)); const li = el('li'); li.appendChild(b); ol.appendChild(li); });
+      if (img && img(it)){ const im = el('img', 'th'); im.src = img(it); im.alt = ''; im.loading = 'lazy'; b.appendChild(im); }
+      b.append(el('b', null, it.title || it.name), el('small', null, sub(it))); b.addEventListener('click', () => onPick(it)); const li = el('li'); li.appendChild(b); ol.appendChild(li); });
     body.appendChild(ol);
   };
   const by = (t) => ITEMS.filter(i => i.type === t);
-  if (inside === 'music') list(by('track'), playTrack, (it) => musicId() === it.id && musicOn(), (it) => musicId() === it.id && musicOn() ? '▮▮ playing' : `${it.views || 0} plays`);
+  if (inside === 'music'){
+    if (musicOn()) body.appendChild(el('p', 'nowp', '♪ now: ' + ((ITEMS.find(i => i.id === musicId()) || {}).title || music.title || 'music')));
+    body.appendChild(el('h3', 'sec', 'my tracks'));
+    list(by('track'), playTrack, (it) => musicId() === it.id && musicOn(), (it) => musicId() === it.id && musicOn() ? '▮▮ playing' : `${it.views || 0} plays`);
+    body.appendChild(el('h3', 'sec', 'spotify'));
+    list(SHELF, playSpotify, (it) => music.spotify === it.id && musicOn(),
+      (it) => music.spotify === it.id && musicOn() ? '▮▮ playing' : it.type === 'playlist' && it.count != null ? `${it.count} songs` : (it.by || it.type || ''), (it) => it.image);
+    if (!SHELF.length) body.lastChild.textContent = 'no playlists shared yet.';
+  }
   if (inside === 'videos') list(by('video'), playVideo, (it) => video.currentSrc.endsWith(it.url) && it.url && !video.paused, (it) => `${it.views || 0} views`);
   if (inside === 'art' || inside === 'photos'){
     const pics = by(inside === 'art' ? 'art' : 'photo');
@@ -440,7 +456,7 @@ $('#lamp').addEventListener('click', () => { dark = !dark; applyLamp(); clock();
 $('#back').addEventListener('click', leave);
 applyLamp(); renderDock(); size(); clock(); setInterval(clock, 5000);
 faceWorld(0);
-Promise.all([loadItems(), loadGames()]).then(() => {
+Promise.all([loadItems(), loadGames(), loadShelf()]).then(() => {
   const art = ITEMS.find(i => i.type === 'art'), pics = ITEMS.filter(i => i.type === 'photo');
   if (art) putImage(easelCanvas, art.url, .44 / .54);
   pics.slice(0, 4).forEach((p, i) => putImage(polaroids[i], p.url));
@@ -454,6 +470,7 @@ addEventListener('message', (e) => {
   if (m.type === 'lamp' && m.dark !== dark){ dark = m.dark; applyLamp(); clock(); }
   if (m.type === 'now'){ const ch = music.playing !== m.playing || music.id !== m.id; Object.assign(music, { playing: m.playing, id: m.id, title: m.title }); if (ch){ renderPanel(); clock(); kick(); } }
   if (m.type === 'key') key(m.key);
+  if (m.type === 'shelf'){ SHELF = m.items || []; renderPanel(); }
   if (m.type === 'mode' && m.mode !== mode){ mode = m.mode; if (mode !== 'off') kick(); }
 });
 toDesk({ type: 'ready' });

@@ -2602,6 +2602,8 @@ function wdLoad(){
   const f = $('#skWorld'); if (f.getAttribute('src')) return;
   f.src = 'world.html?embed=1' + (body.classList.contains('lights-off') ? '&dark=1' : '');
 }
+// the playlists the world can offer: the same ones the laptop's Spotify app shows
+function wdShelf(){ toWorld({ type:'shelf', items: SHELF.map(({ id, name, image, type, count, by, url }) => ({ id, name, image, type, count, by, url })) }); }
 function wdNow(){
   const t = TRACKS[idx];
   return { type:'now', playing: (SRC === 'local' && playing) || (SRC === 'spotify' && !SP.paused), id: SRC === 'local' && t ? t.id : null, title: SRC === 'local' && t ? t.title : $('#trackTitle').textContent };
@@ -2617,7 +2619,8 @@ setInterval(() => { wdPace(); if (sk.skin === 'world') toWorld(wdNow()); }, 600)
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.src !== 'idk-world') return;
   const m = e.data;
-  if (m.type === 'ready'){ wdReady = true; wdMode = ''; toWorld({ type:'lamp', dark: body.classList.contains('lights-off') }); toWorld(wdNow()); wdPace(); }
+  if (m.type === 'ready'){ wdReady = true; wdMode = ''; toWorld({ type:'lamp', dark: body.classList.contains('lights-off') }); toWorld(wdNow()); wdShelf(); wdPace(); }
+  if (m.type === 'spotify'){ const it = SHELF.find(x => x.id === m.id); if (it){ if (OWNER_SP) playSpotify(playBody(it), { ...it, ctx: TYPE_LABEL[it.type] || 'Spotify' }, false); else openOnMonitor(it); } }
   if (m.type === 'state') wdInside = m.inside;
   if (m.type === 'play'){ const k = TRACKS.findIndex(t => t.id === m.id); if (k >= 0){ if (k === idx && SRC === 'local') togglePlay(); else load(k, true); } setTimeout(() => toWorld(wdNow()), 150); }
   if (m.type === 'pauseMusic'){ if (SRC === 'local' && playing) pause(); if (SRC === 'spotify' && spPlayer && !SP.paused) spPlayer.pause(); }
@@ -2694,7 +2697,7 @@ function playApp(a){
   sendStat({ type:'room', room:'game:' + a.id });
 }
 $('#appFull').addEventListener('click', () => { const f = document.querySelector('#monApp iframe'); if (f && f.requestFullscreen) f.requestFullscreen(); });
-api.get('/api/spotify/public').then(d => { SHELF = d.items || []; laptopIsSpotify(); }).catch(() => {});
+api.get('/api/spotify/public').then(d => { SHELF = d.items || []; laptopIsSpotify(); if (typeof wdShelf === 'function') wdShelf(); }).catch(() => {});
 
 /* ---------- your own library (owner only) ---------- */
 let spTok = null;
