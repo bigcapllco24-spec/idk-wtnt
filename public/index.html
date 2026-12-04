@@ -482,16 +482,19 @@ body.screen-mode #monitor.active.mwb .mw-bar{opacity:1;pointer-events:auto;trans
 #laptop[data-skin="wip"] .lap-wip .letters,#laptop[data-skin="wip"] .lap-wip .quote,#laptop[data-skin="wip"] .lap-wip .fin,#laptop[data-skin="wip"] .lap-wip .meta{text-shadow:0 0 18px var(--os-bg),0 0 4px var(--os-bg)}
 #laptop .lap-wip .word{top:262px}
 /* the arrow to the monitor: handwriting and a pencil arrow, it wiggles when you come near */
-.wip-go{position:absolute;left:58px;top:430px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px 12px 8px;border:0;background:none;color:var(--os-ink);cursor:pointer;pointer-events:none;
-  font:30px/1.05 'Gochi Hand',cursive;text-align:left;text-shadow:0 0 14px var(--os-bg),0 0 4px var(--os-bg);transform:rotate(-4deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.wip-go svg{width:150px;height:70px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 0 6px var(--os-bg))}
+.wip-go{position:absolute;left:58px;top:430px;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 20px 16px 14px;border:0;background:var(--os-bg);color:var(--os-ink);cursor:pointer;pointer-events:none;
+  font:34px/1.02 'Gochi Hand',cursive;text-align:left;transform:rotate(-4deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1);
+  border-radius:16px 22px 14px 20px / 20px 14px 22px 16px;box-shadow:0 0 0 2.5px var(--os-ink),5px 6px 0 0 var(--os-ink)}
+.wip-go svg{width:150px;height:64px;fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .wip-go .sh,.wip-go .hd{stroke-dasharray:220;stroke-dashoffset:0;transition:stroke-dashoffset .6s}
 body.screen-mode #laptop.active .wip-go{pointer-events:auto}
 .wip-go:hover{transform:rotate(-1deg) translateX(-10px)}
 .wip-go:hover svg{animation:wgNudge .7s ease-in-out infinite}
-.wip-go:hover span{color:var(--lamp,#F5A443)}
+.wip-go:hover{box-shadow:0 0 0 2.5px var(--os-ink),2px 3px 0 0 var(--os-ink)}
+.wip-go:hover span,.wip-go:hover svg{color:#C9701A}
 @keyframes wgNudge{50%{transform:translateX(-8px)}}
 body.lights-off .wip-go:hover span{color:#F5A443}
+body.lights-off .wip-go:hover svg{color:#F5A443}
 #laptop .lap-wip .meta{top:76px}
 #laptop[data-skin="wip"] .os-view[data-view="home"]>*:not(.sx-look){display:none!important}
 .sk-world{display:none}
@@ -2346,15 +2349,18 @@ float hatch(vec2 px, float ang, float sp, float tone, float wob){
 void main(){
   vec2 px = gl_FragCoord.xy, uv = px / uRes; float A = uRes.x / uRes.y;
   vec2 p = vec2(uv.x * A, uv.y);
-  // the mouse: the field swirls round it, and the pencil presses harder there, more when you move
+  // the mouse: everything shies away from it. The colour and the pencil lines are pushed out of a
+  // clearing round the pointer and bunch up at its edge; moving fast opens it wider
   vec2 mp = vec2(uM.x / uRes.x * A, uM.y / uRes.y);
-  vec2 dm = p - mp; float r2 = dot(dm, dm), near = exp(-r2 / .028) * uM.w;
-  float ang = near * (.9 + 1.6 * uM.z) * sin(uT * .7 + r2 * 40.);
-  p = mp + mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * dm * (1. - .18 * near);
+  vec2 dm = p - mp; float r2 = dot(dm, dm);
+  float R = .018 + .02 * uM.z, near = exp(-r2 / R) * uM.w;
+  float push = .62 * near;
+  p = mp + dm * (1. - push);
+  px = uM.xy + (px - uM.xy) * (1. - push);                      // the hatching bends round it too
   vec2 fh = field(p, uT, A);
   float v = clamp(fh.x, 0., 1.);
-  float ring = exp(-pow(sqrt(r2) - .05 - .1 * uM.z, 2.) / .0009) * uM.w * (.35 + .65 * uM.z);
-  v = max(v, clamp(near * (.55 + .5 * uM.z) + ring * .8, 0., 1.));
+  v *= 1. - .92 * exp(-r2 / (R * .45)) * uM.w;                   // and the middle is left clear
+  v = min(1., v + .35 * exp(-pow(sqrt(r2) - sqrt(R) * 1.05, 2.) / .0012) * uM.w);   // pushed-out lines pile up round the rim
   // keep it quiet where the dock and the clock sit, so they read
   v *= mix(.12, 1., smoothstep(.08, .36, uv.y));
   v *= mix(1., .18, smoothstep(.56, .74, uv.y) * smoothstep(.62, .3, uv.x));
