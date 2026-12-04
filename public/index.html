@@ -365,6 +365,25 @@ body:not(.screen-mode) #laptop .os-tr .eq i{animation-play-state:paused}
 .sx-hint{position:absolute;left:0;right:0;bottom:36px;text-align:center;z-index:1;font:18px 'Special Elite',monospace;color:var(--os-dim);opacity:0;transition:opacity .4s}
 body.screen-mode #laptop.active .sx-hint{opacity:1}
 .sx-games{padding:30px 36px;overflow:auto}
+/* ambient mode (like screens): after 30 s with nothing touched, everything but the look fades away, your photos and
+   art drift past one by one, and a small clock sits bottom right. Anything you do on the laptop brings it back. */
+.sx-top,.sx-ctl,.sx-dock{transition:opacity 1.2s ease}
+#laptop.amb .sx-top,#laptop.amb .sx-ctl,#laptop.amb .sx-dock,body #laptop.amb .sx-hint{opacity:0!important;pointer-events:none}
+.sx-amb{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 1.6s ease}
+#laptop.amb .sx-amb{opacity:1}
+.sx-ph{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 2.2s ease;filter:grayscale(1) contrast(1.08) brightness(1.04)}
+body.lights-off .sx-ph{filter:brightness(.82) saturate(.9)}
+.sx-ph.on{opacity:1;animation:sxDrift 14s linear forwards}
+@keyframes sxDrift{from{transform:scale(1.06) translate(1.2%,.8%)}to{transform:scale(1) translate(-1%,-.6%)}}
+.sx-amb-c{position:absolute;right:76px;bottom:62px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.sx-amb-c b{font:400 112px/0.9 'Cabin Sketch',var(--sans);color:var(--os-ink)}
+.sx-amb-c small{font:22px 'Special Elite',monospace;color:var(--os-ink);opacity:.85;transition:opacity .6s}
+.sx-amb.ph .sx-amb-c b,.sx-amb.ph .sx-amb-c small,.sx-amb.ph .sx-amb-now{color:#F7F5F0;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.sx-amb-now{display:none;align-items:center;gap:12px;font:22px 'Special Elite',monospace;color:var(--os-ink)}
+.sx-amb-now.on{display:flex}
+.sx-amb-now .bars{display:flex;gap:4px;align-items:flex-end;height:20px}
+.sx-amb-now .bars i{width:4px;background:currentColor;border-radius:2px;animation:osEq .9s ease-in-out infinite alternate}
+.sx-amb-now .bars i:nth-child(2){animation-delay:-.3s}.sx-amb-now .bars i:nth-child(3){animation-delay:-.6s}
 .sx-games .os-games{grid-template-columns:repeat(5,minmax(0,1fr))}
 
 /* ---------- videos on the monitor ----------
@@ -986,6 +1005,9 @@ body.intro .player{transform:translateY(110%)}
 
       <div class="os-view" data-view="home">
         <canvas class="sx-look" id="sxLook" width="720" height="450" aria-hidden="true"></canvas>
+        <div class="sx-amb" aria-hidden="true"><img class="sx-ph" alt=""><img class="sx-ph" alt="">
+          <div class="sx-amb-c"><b id="sxAmbClock"></b><small id="sxAmbCap"></small>
+            <span class="sx-amb-now" id="sxAmbNow"><span class="bars"><i></i><i></i><i></i></span><em></em></span></div></div>
         <div class="sx-top">
           <div class="sx-clock" id="sxClock">21:40</div>
           <div class="sx-line" id="sxLine">idk∗os <i>(wip)</i></div>
@@ -1822,7 +1844,7 @@ addEventListener('resize', reAim);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) reAim(); });
 function focusScreen(id){
   if (inRoom && !String(inRoom).startsWith('screen')){ back(); setTimeout(() => focusScreen(id), reduce ? 0 : 700); return; }
-  aimScreen(id);
+  aimScreen(id); if (id === 'laptop' && typeof ambPoke === 'function') ambPoke();
   document.querySelectorAll('.screen').forEach(e => { const on = e.id === id; e.classList.toggle('active', on); e.setAttribute('aria-hidden', String(!on)); });
   inRoom = 'screen-' + id; camMove();
   body.classList.add('screen-mode');
@@ -1987,6 +2009,7 @@ function laptopIsSpotify(){
 /* ---------- idk∗os: the laptop's own little desktop ---------- */
 function osGo(view){
   $('#laptop').dataset.os = view;
+  if (typeof ambPoke === 'function') ambPoke();
   if (view === 'home' && typeof sxWake === 'function') setTimeout(sxWake, 0);
   if (view === 'games') renderGames();
   if (view === 'spotify') renderLaptop();
@@ -2147,7 +2170,7 @@ function sxDraw(){
 }
 // it only moves while it can be seen: laptop on its home screen, no room open, the camera still, the tab in front
 function sxLive(){
-  return $('#laptop').dataset.os === 'home' && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
+  return $('#laptop').dataset.os === 'home' && !(amb.on && amb.list.length) && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
 }
 function sxLoop(t){
   sx.raf = 0;
@@ -2226,7 +2249,7 @@ addEventListener('keydown', (e) => {
 // the clock and the status line, like screens' "sun 29 nov · remote ready"
 function sxStatus(){
   const d = new Date();
-  $('#sxClock').textContent = d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', hour12:false });
+  $('#sxClock').textContent = $('#sxAmbClock').textContent = d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', hour12:false });
   const day = d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }).toLowerCase().replace(',', '');
   const t = TRACKS[idx], videoOn = typeof monVideoOn === 'function' && monVideoOn() && !$('#mvVideo').paused;
   let now = 'nothing playing';
@@ -2236,9 +2259,42 @@ function sxStatus(){
   const line = $('#sxLine'); line.innerHTML = '';
   [day, now, body.classList.contains('lights-off') ? 'lamp off' : 'lamp on'].forEach((s, i) => { if (i) line.appendChild(el('span', 'dot', '·')); line.appendChild(el('span', null, s)); });
   const ital = el('i', null, '(wip)'); line.appendChild(el('span', 'dot', '·')); line.appendChild(el('span', null, 'idk∗os')); line.appendChild(ital);
+  const an = $('#sxAmbNow'); an.classList.toggle('on', now !== 'nothing playing'); an.querySelector('em').textContent = now.replace(/^[♪▶] /, '');
   // a dot over whatever is playing
   sxD.btns.forEach((b, i) => b.classList.toggle('on', (i === 0 && SRC === 'spotify' && SP && !SP.paused) || (i === 1 && SRC === 'local' && playing) || (i === 3 && videoOn)));
 }
+// ---- ambient
+const amb = { on:false, t:0, step:0, list:[], i:-1, layer:0 };
+function ambPoke(){
+  clearTimeout(amb.t); if (amb.on) ambOff();
+  amb.t = setTimeout(ambOn, 30000);
+}
+async function ambOn(){
+  if ($('#laptop').dataset.os !== 'home' || document.hidden){ ambPoke(); return; }
+  try { const items = await library(); amb.list = items.filter(i => (i.type === 'photo' || i.type === 'art') && /^image\//.test(i.fileType || 'image/')).map(i => ({ src: i.type === 'photo' || i.type === 'art' ? i.url : i.cover, cap: i.title, at: i.createdAt })); } catch { amb.list = []; }
+  amb.on = true; $('#laptop').classList.add('amb'); $('.sx-amb').classList.toggle('ph', amb.list.length > 0);
+  sxStatus(); if (amb.list.length) ambNext(); else { $('#sxAmbCap').textContent = sxCur().name; sxWake(); }
+}
+function ambOff(){
+  amb.on = false; clearTimeout(amb.step); $('#laptop').classList.remove('amb');
+  document.querySelectorAll('.sx-ph').forEach(im => im.classList.remove('on')); sxWake();
+}
+function ambNext(){
+  if (!amb.on || !amb.list.length) return;
+  amb.i = (amb.i + 1) % amb.list.length; const it = amb.list[amb.i], ims = document.querySelectorAll('.sx-ph');
+  const nx = ims[amb.layer ^= 1], pv = ims[amb.layer ^ 1];
+  nx.onload = () => { nx.classList.remove('on'); void nx.offsetWidth; nx.classList.add('on'); pv.classList.remove('on');
+    const d = it.at ? new Date(it.at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }).toLowerCase() : '';
+    $('#sxAmbCap').textContent = [it.cap, d].filter(Boolean).join(' · '); };
+  nx.src = it.src;
+  amb.step = setTimeout(ambNext, 10000);
+}
+// waking up: any mouse movement while you're zoomed in on the laptop, or pointing at it on the desk
+['pointermove', 'pointerdown', 'wheel'].forEach(ev => addEventListener(ev, () => { if (inRoom === 'screen-laptop') ambPoke(); }, { passive:true }));
+document.querySelectorAll('[data-focus="laptop"]').forEach(h => h.addEventListener('pointerenter', ambPoke));
+addEventListener('keydown', () => { if (inRoom === 'screen-laptop') ambPoke(); });
+ambPoke();
+
 sxDockBuild();
 if (sxInit()){ sxLookUI(); sxWake(); }
 sxStatus(); setInterval(sxStatus, 2000);
