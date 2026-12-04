@@ -448,6 +448,20 @@ body.lights-off .sk-card .pic img{filter:brightness(.85)}
 #laptop[data-skin="ambient"] .sk-tiles{flex-wrap:wrap;transform:none!important}
 #laptop[data-skin="ambient"] .sk.row-apps .sk-page{transform:translateY(-480px)}
 /* the world skin: idk∗world itself, running inside the laptop screen */
+/* shared song links: a tap to play when the browser won't start sound by itself, and a little toast */
+.s-gate{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(10,8,6,.42);backdrop-filter:blur(3px)}
+.s-gate[hidden]{display:none}
+.s-gate button{display:flex;align-items:center;gap:18px;padding:16px 26px 16px 16px;border:0;cursor:pointer;color:#F2EEE6;background:#17130F;border-radius:22px 18px 24px 20px;box-shadow:0 0 0 2.5px #F2EEE6,0 24px 60px rgba(0,0,0,.5);text-align:left;transform:rotate(-1deg);transition:transform .2s;animation:sgIn .5s cubic-bezier(.2,.8,.2,1.1)}
+.s-gate button:hover{transform:rotate(0) scale(1.03)}
+.s-gate img{width:84px;height:84px;object-fit:cover;border-radius:12px}
+.s-gate span{display:flex;flex-direction:column;gap:3px}
+.s-gate small{font:14px 'Special Elite',monospace;opacity:.7}
+.s-gate b{font:400 34px/1.05 'Cabin Sketch',sans-serif;max-width:340px}
+.s-gate em{font:20px 'Gochi Hand',cursive;font-style:normal;color:#F5A443}
+@keyframes sgIn{from{opacity:0;transform:translateY(18px) rotate(-3deg)}}
+.s-toast{position:fixed;left:50%;bottom:118px;z-index:90;transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:10px 18px;border-radius:20px;background:#17130F;color:#F2EEE6;font:15px 'Special Elite',monospace;box-shadow:0 0 0 2px #F2EEE6;transition:opacity .25s,transform .25s}
+.s-toast.on{opacity:1;transform:translate(-50%,0)}
+#shareBtn[disabled]{opacity:.35;pointer-events:none}
 /* the planet lives on the monitor now */
 #monitor .mon-world{position:absolute;inset:0;display:none;z-index:4;background:var(--os-bg)}
 #monitor.planet .mon-world{display:block}
@@ -1295,6 +1309,8 @@ body.intro .player{transform:translateY(110%)}
   <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
 
+<div class="s-gate" id="sGate" hidden><button id="sGateBtn" type="button"><img id="sGateImg" alt=""><span><small>someone sent you</small><b id="sGateTitle"></b><em>tap to play ▶</em></span></button></div>
+<div class="s-toast" id="sToast" role="status" aria-live="polite"></div>
 <footer class="player" id="player" aria-label="Music player">
   <audio id="audio" preload="metadata"></audio>
   <div class="np"><img id="cover" src="img/pour.jpg" alt=""><div><b id="trackTitle">numb.world</b><small id="trackArtist">idk∗wtnt</small></div></div>
@@ -1313,6 +1329,7 @@ body.intro .player{transform:translateY(110%)}
     <time id="dur">0:00</time>
   </div>
   <div class="ctrl">
+    <button class="ib" id="shareBtn" aria-label="Share this song" title="Share this song"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg></button>
     <button class="ib" id="likeBtn" aria-label="Like" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button>
     <label class="vol"><span class="sr">Volume</span>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:var(--dust);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
@@ -1736,11 +1753,35 @@ async function toggleLike(t){
   catch { on ? liked.delete(t.id) : liked.add(t.id); syncLike(); }
 }
 load(0, false);
+/* ---------- share a song: a link that opens the site on the monitor with it playing ---------- */
+function sToast(t){ const e = $('#sToast'); e.textContent = t; e.classList.add('on'); clearTimeout(sToast.t); sToast.t = setTimeout(() => e.classList.remove('on'), 2200); }
+const songLink = (id) => location.origin + '/?s=' + id;
+async function shareSong(t){
+  if (!t || !t.id){ sToast('this one is a sample, nothing to share yet'); return; }
+  const url = songLink(t.id);
+  if (navigator.share && matchMedia('(pointer:coarse)').matches){ try { await navigator.share({ title: t.title, text: `${t.title} · idk∗wtnt`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); sToast('link copied · opens with the song playing'); }
+  catch { prompt('Copy this link:', url); }
+}
+$('#shareBtn').addEventListener('click', () => shareSong(SRC === 'local' ? track() : null));
+setInterval(() => { $('#shareBtn').disabled = SRC !== 'local' || !track() || !track().id; }, 700);
+const SHARED = new URLSearchParams(location.search).get('s');
+function openShared(){
+  const k = TRACKS.findIndex(t => t.id === SHARED); if (k < 0) return;
+  load(k, false);
+  setTimeout(() => {
+    focusScreen('monitor'); setMonView('viz');       // straight onto the monitor, dancing
+    play();
+    // most browsers won't start sound without a tap: ask for one, nicely
+    setTimeout(() => { if (audio.paused){ pause(); const t = track(); $('#sGateTitle').textContent = t.title; $('#sGateImg').src = t.cover; $('#sGate').hidden = false; $('#sGateBtn').focus(); } }, 900);
+  }, reduce ? 0 : 900);
+}
+$('#sGateBtn').addEventListener('click', () => { $('#sGate').hidden = true; play(); });
 const asTrack = (i) => ({ id:i.id, title:i.title, artist:i.artist || 'idk∗wtnt', cover:i.cover || 'img/pour.jpg', src:i.url, length:0 });
 library().then(items => {
   ITEMS = items;
   const tracks = items.filter(i => i.type === 'track');
-  if (tracks.length){ TRACKS = tracks.map(asTrack); load(0, false); if ($('#laptop').dataset.os === 'tracks') renderOsTracks(); if (vizSrc === 'local') renderDeck(); }
+  if (tracks.length){ TRACKS = tracks.map(asTrack); load(0, false); if (SHARED) openShared(); if ($('#laptop').dataset.os === 'tracks') renderOsTracks(); if (vizSrc === 'local') renderDeck(); }
 });
 
 /* ---------- rooms ---------- */
