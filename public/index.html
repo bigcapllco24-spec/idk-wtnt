@@ -862,9 +862,9 @@ body.in-room .dot,body.in-room .tag{opacity:0 !important}
   display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--lamp);font-size:14px}
 .mon-go{color:var(--paper)}
 .mon-go svg{color:var(--lamp)}
+.mon-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mon-go em{font-style:normal;font-size:13px;color:var(--dust);padding-left:9px;margin-left:1px;border-left:1px solid var(--edge);max-width:18ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mon-go:hover{border-color:var(--lamp)}
-body.screen-mode .mon-go{display:none}
 .switch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 body.intro .top{opacity:0}
 
@@ -1015,8 +1015,6 @@ body.intro .player{transform:translateY(110%)}
   .brand{display:block}
   .top .note,.top nav{display:none}
   .switch{margin-left:auto}
-  .mon-go~.switch{margin-left:0}
-  .mon-go em{display:none}
   .hint{display:block}
   .wall .mark{font-size:6cqw}
   .player{gap:10px 12px}
@@ -1047,7 +1045,6 @@ body.intro .player{transform:translateY(110%)}
     <button data-go="photos">Photos</button><button data-go="tees">Tees</button><button data-go="misc">Misc</button>
     <button data-go="archive">Archive</button><button data-go="about">About</button>
   </nav>
-  <button class="switch mon-go" id="wallGo" type="button" title="Zoom into the monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><span>Monitor</span><em id="wallGoSub">the planet</em></button>
   <button class="switch" id="lampSwitch" aria-pressed="true">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 7H6z"/><path d="M12 10v8M8 21h8"/></svg>
     <span id="lampLabel">Lights off</span>
@@ -1293,6 +1290,7 @@ body.intro .player{transform:translateY(110%)}
 <div class="screenbar" id="screenBar">
   <button class="back" id="screenBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to desk</button>
   <button class="back" id="toLaptop" hidden>Pick another</button>
+  <button class="back mon-go" id="wallGo" hidden title="Zoom across to the monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>Monitor view<em id="wallGoSub">the planet</em></button>
   <button class="back" id="appFull" hidden>Full screen</button>
   <a class="back" id="openSpotify" href="#" target="_blank" rel="noopener" hidden>Open in Spotify<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v6H4V5h6"/></svg></a>
 </div>
@@ -2068,7 +2066,7 @@ function focusScreen(id){
   const appOn = id === 'monitor' && $('#monitor').classList.contains('app');
   $('#openSpotify').hidden = !(id === 'monitor' && embedItem && !appOn);
   $('#appFull').hidden = !appOn;
-  $('#toLaptop').hidden = true; monSync();
+  $('#toLaptop').hidden = true; $('#wallGo').hidden = id !== 'laptop'; monSync();
   if (id === 'monitor' && embedItem) $('#openSpotify').href = embedItem.url;
   history.replaceState(null, '', '#' + (id === 'laptop' ? 'laptop' : 'monitor'));
   sendStat({ type:'room', room:'spotify' });
