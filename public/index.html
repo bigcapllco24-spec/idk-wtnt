@@ -463,10 +463,12 @@ body:not(.screen-mode) .mw-frame,#monitor:not(.active) .mw-frame{pointer-events:
 .mw-bar button:hover:not([aria-pressed="true"]){background:color-mix(in srgb,var(--os-ink) 12%,transparent)}
 body.screen-mode #monitor.active.mwb .mw-bar{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 /* the laptop: the work-in-progress page and the brand, nothing to click */
-#laptop .lap-wip{z-index:3;background:var(--os-bg)}
+#laptop .lap-wip{z-index:3;background:none;pointer-events:none}
+/* the living pencil-hatched colour moves behind the WIP page, following the lamp */
+#laptop[data-skin="wip"] .lap-wip .letters,#laptop[data-skin="wip"] .lap-wip .quote,#laptop[data-skin="wip"] .lap-wip .fin,#laptop[data-skin="wip"] .lap-wip .meta{text-shadow:0 0 18px var(--os-bg),0 0 4px var(--os-bg)}
 #laptop .lap-wip .word{top:262px}
 #laptop .lap-wip .meta{top:76px}
-#laptop[data-skin="wip"] .os-view[data-view="home"]>*{display:none!important}
+#laptop[data-skin="wip"] .os-view[data-view="home"]>*:not(.sx-look){display:none!important}
 .sk-world{display:none}
 .sk-wgear{position:absolute;right:48px;top:44px;z-index:2;display:none}
 #laptop[data-skin="world"] .sk-world,#laptop[data-skin="world"] .sk-wgear{display:flex}
@@ -2334,7 +2336,7 @@ function sxDraw(){
 }
 // it only moves while it can be seen: laptop on its home screen, no room open, the camera still, the tab in front
 function sxLive(){
-  return $('#laptop').dataset.os === 'home' && !/^(world|wip)$/.test($('#laptop').dataset.skin) && !(amb.on && amb.list.length) && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
+  return $('#laptop').dataset.os === 'home' && $('#laptop').dataset.skin !== 'world' && !(amb.on && amb.list.length) && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
 }
 function sxLoop(t){
   sx.raf = 0;
