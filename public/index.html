@@ -481,6 +481,17 @@ body.screen-mode #monitor.active.mwb .mw-bar{opacity:1;pointer-events:auto;trans
 /* the living pencil-hatched colour moves behind the WIP page, following the lamp */
 #laptop[data-skin="wip"] .lap-wip .letters,#laptop[data-skin="wip"] .lap-wip .quote,#laptop[data-skin="wip"] .lap-wip .fin,#laptop[data-skin="wip"] .lap-wip .meta{text-shadow:0 0 18px var(--os-bg),0 0 4px var(--os-bg)}
 #laptop .lap-wip .word{top:262px}
+/* the arrow to the monitor: handwriting and a pencil arrow, it wiggles when you come near */
+.wip-go{position:absolute;left:58px;top:430px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px 12px 8px;border:0;background:none;color:var(--os-ink);cursor:pointer;pointer-events:none;
+  font:30px/1.05 'Gochi Hand',cursive;text-align:left;text-shadow:0 0 14px var(--os-bg),0 0 4px var(--os-bg);transform:rotate(-4deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.wip-go svg{width:150px;height:70px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 0 6px var(--os-bg))}
+.wip-go .sh,.wip-go .hd{stroke-dasharray:220;stroke-dashoffset:0;transition:stroke-dashoffset .6s}
+body.screen-mode #laptop.active .wip-go{pointer-events:auto}
+.wip-go:hover{transform:rotate(-1deg) translateX(-10px)}
+.wip-go:hover svg{animation:wgNudge .7s ease-in-out infinite}
+.wip-go:hover span{color:var(--lamp,#F5A443)}
+@keyframes wgNudge{50%{transform:translateX(-8px)}}
+body.lights-off .wip-go:hover span{color:#F5A443}
 #laptop .lap-wip .meta{top:76px}
 #laptop[data-skin="wip"] .os-view[data-view="home"]>*:not(.sx-look){display:none!important}
 .sk-world{display:none}
@@ -1165,6 +1176,7 @@ body.intro .player{transform:translateY(110%)}
         </div>
         <div class="quote">nothing here is done. that's the point.</div>
         <div class="foot fl">music · art · tees · games</div>
+        <button class="wip-go" id="wipGo" type="button" tabindex="-1" aria-label="Go to the monitor"><svg viewBox="0 0 150 70" aria-hidden="true"><path class="sh" d="M142 40c-30 6-62 8-92 2-14-3-26-8-36-14"/><path class="hd" d="M28 12c-6 6-12 11-18 15 8 2 15 5 22 10"/></svg><span>the work lives<br>on the monitor</span></button>
         <div class="foot fr">draft, always</div>
       </div>
       <div class="os-view" data-view="home">
@@ -1290,7 +1302,7 @@ body.intro .player{transform:translateY(110%)}
 <div class="screenbar" id="screenBar">
   <button class="back" id="screenBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to desk</button>
   <button class="back" id="toLaptop" hidden>Pick another</button>
-  <button class="back mon-go" id="wallGo" hidden title="Zoom across to the monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>Monitor view<em id="wallGoSub">the planet</em></button>
+  <button class="back mon-go" id="wallGo" hidden title="Zoom across to the monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>Monitor view</button>
   <button class="back" id="appFull" hidden>Full screen</button>
   <a class="back" id="openSpotify" href="#" target="_blank" rel="noopener" hidden>Open in Spotify<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v6H4V5h6"/></svg></a>
 </div>
@@ -2079,7 +2091,7 @@ document.querySelector('[data-focus="laptop"]').addEventListener('click', () => 
 function goMonitor(){ setMonView(musicNow() ? (monView === 'art' ? 'art' : 'viz') : 'world'); focusScreen('monitor'); }
 document.querySelector('[data-focus="monitor"]').addEventListener('click', goMonitor);
 $('#wallGo').addEventListener('click', goMonitor);
-setInterval(() => { const sub = $('#wallGoSub'); if (!sub) return; const t = musicNow() ? '♪ ' + $('#trackTitle').textContent : 'the planet'; if (sub.textContent !== t) sub.textContent = t; }, 800);
+$('#wipGo').addEventListener('click', (e) => { e.stopPropagation(); goMonitor(); });
 
 /* Spotify's player on the monitor, driven through its iFrame API so the bar at the bottom
    shows what's playing and its buttons work */
@@ -2280,6 +2292,7 @@ const sxCur = () => SX_LOOKS.find(l => l.id === sxLook[body.classList.contains('
 const SX_FS = `#version 300 es
 precision highp float;
 uniform vec2 uRes; uniform float uT; uniform int uLook; uniform float uDark; uniform vec3 uC0, uC1, uC2;
+uniform vec4 uM;   // mouse in px (xy), how much it's moving (z), how close it is to being here at all (w)
 out vec4 o;
 const float TAU = 6.2831853;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -2333,8 +2346,15 @@ float hatch(vec2 px, float ang, float sp, float tone, float wob){
 void main(){
   vec2 px = gl_FragCoord.xy, uv = px / uRes; float A = uRes.x / uRes.y;
   vec2 p = vec2(uv.x * A, uv.y);
+  // the mouse: the field swirls round it, and the pencil presses harder there, more when you move
+  vec2 mp = vec2(uM.x / uRes.x * A, uM.y / uRes.y);
+  vec2 dm = p - mp; float r2 = dot(dm, dm), near = exp(-r2 / .028) * uM.w;
+  float ang = near * (.9 + 1.6 * uM.z) * sin(uT * .7 + r2 * 40.);
+  p = mp + mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * dm * (1. - .18 * near);
   vec2 fh = field(p, uT, A);
   float v = clamp(fh.x, 0., 1.);
+  float ring = exp(-pow(sqrt(r2) - .05 - .1 * uM.z, 2.) / .0009) * uM.w * (.35 + .65 * uM.z);
+  v = max(v, clamp(near * (.55 + .5 * uM.z) + ring * .8, 0., 1.));
   // keep it quiet where the dock and the clock sit, so they read
   v *= mix(.12, 1., smoothstep(.08, .36, uv.y));
   v *= mix(1., .18, smoothstep(.56, .74, uv.y) * smoothstep(.62, .3, uv.x));
@@ -2358,6 +2378,7 @@ void main(){
   }
   o = vec4(col, 1.);
 }`;
+const sxM = { x:.5, y:.5, tx:.5, ty:.5, e:0, w:0, in:false };
 const sx = { gl:null, prog:null, u:{}, raf:0, t0:performance.now() - 7000, last:0 };
 function sxInit(){
   const cv = $('#sxLook'), gl = cv.getContext('webgl2', { antialias:false, alpha:false, powerPreference:'low-power' });
@@ -2370,7 +2391,7 @@ function sxInit(){
   gl.useProgram(pr);
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ['uRes', 'uT', 'uLook', 'uDark', 'uC0', 'uC1', 'uC2'].forEach(n => sx.u[n] = gl.getUniformLocation(pr, n));
+  ['uRes', 'uT', 'uLook', 'uDark', 'uC0', 'uC1', 'uC2', 'uM'].forEach(n => sx.u[n] = gl.getUniformLocation(pr, n));
   sx.gl = gl; sx.prog = pr; return true;
 }
 const hex3 = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -2382,16 +2403,31 @@ function sxDraw(){
   gl.uniform1i(sx.u.uLook, SX_LOOKS.indexOf(L) === 0 ? 0 : SX_LOOKS.indexOf(L));
   gl.uniform1f(sx.u.uDark, body.classList.contains('lights-off') ? 1 : 0);
   ['uC0', 'uC1', 'uC2'].forEach((n, i) => gl.uniform3fv(sx.u[n], hex3(L.col[i])));
+  // ease the mouse so it trails like a soft brush; its energy fades when you stop
+  const M = sxM; M.x += (M.tx - M.x) * .18; M.y += (M.ty - M.y) * .18; M.e *= .93; M.w += ((M.in ? 1 : 0) - M.w) * .08;
+  gl.uniform4f(sx.u.uM, M.x * cv.width, (1 - M.y) * cv.height, Math.min(1, M.e), M.w);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 // it only moves while it can be seen: laptop on its home screen, no room open, the camera still, the tab in front
 function sxLive(){
   return $('#laptop').dataset.os === 'home' && $('#laptop').dataset.skin !== 'world' && !(amb.on && amb.list.length) && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
 }
+// where the mouse is over the laptop's screen (0..1), only while you're zoomed in on it
+(() => {
+  const L = $('#laptop');
+  L.addEventListener('pointermove', (e) => {
+    if (inRoom !== 'screen-laptop') return;
+    const r = $('#sxLook').getBoundingClientRect(); if (!r.width) return;
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    sxM.e = Math.min(1.4, sxM.e + Math.hypot(x - sxM.tx, y - sxM.ty) * 9);
+    sxM.tx = x; sxM.ty = y; sxM.in = true;
+  });
+  L.addEventListener('pointerleave', () => { sxM.in = false; });
+})();
 function sxLoop(t){
   sx.raf = 0;
   if (!sxLive()) return;
-  const fps = inRoom === 'screen-laptop' ? 30 : 12;
+  const fps = inRoom === 'screen-laptop' ? (sxM.w > .05 ? 60 : 30) : 12;
   if (t - sx.last >= 1000 / fps - 2){ sx.last = t; sxDraw(); }
   sx.raf = requestAnimationFrame(sxLoop);
 }
