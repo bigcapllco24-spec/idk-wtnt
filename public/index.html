@@ -99,8 +99,8 @@ body.lamp-on .photo{animation:lampOn 1.5s steps(1,end) both}
   background:radial-gradient(ellipse 80% 75% at 50% 48%,transparent 55%,rgba(0,0,0,.55) 100%)}
 .fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:23;transition:opacity 500ms ease}
 body.in-room .fade{opacity:.55;transition-delay:450ms}
-.scene{transition:transform var(--cam), filter .6s ease}
-body.in-room .scene{filter:brightness(.3) blur(10px);transition:transform var(--cam), filter .6s ease 500ms}
+.scene{transition:transform var(--cam), transform-origin var(--cam), filter .6s ease}
+body.in-room .scene{filter:brightness(.3) blur(10px);transition:transform var(--cam), transform-origin var(--cam), filter .6s ease 500ms}
 
 /* ---------- screens (perspective-mapped) ---------- */
 .screen{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;overflow:clip;pointer-events:none;
@@ -481,20 +481,14 @@ body.screen-mode #monitor.active.mwb .mw-bar{opacity:1;pointer-events:auto;trans
 /* the living pencil-hatched colour moves behind the WIP page, following the lamp */
 #laptop[data-skin="wip"] .lap-wip .letters,#laptop[data-skin="wip"] .lap-wip .quote,#laptop[data-skin="wip"] .lap-wip .fin,#laptop[data-skin="wip"] .lap-wip .meta{text-shadow:0 0 18px var(--os-bg),0 0 4px var(--os-bg)}
 #laptop .lap-wip .word{top:262px}
-/* the arrow to the monitor: handwriting and a pencil arrow, it wiggles when you come near */
-.wip-go{position:absolute;left:58px;top:430px;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 20px 16px 14px;border:0;background:var(--os-bg);color:var(--os-ink);cursor:pointer;pointer-events:none;
-  font:34px/1.02 'Gochi Hand',cursive;text-align:left;transform:rotate(-4deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1);
-  border-radius:16px 22px 14px 20px / 20px 14px 22px 16px;box-shadow:0 0 0 2.5px var(--os-ink),5px 6px 0 0 var(--os-ink)}
-.wip-go svg{width:150px;height:64px;fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.wip-go .sh,.wip-go .hd{stroke-dasharray:220;stroke-dashoffset:0;transition:stroke-dashoffset .6s}
+/* a small pencil arrow, top left: the monitor is that way */
+.wip-go{position:absolute;left:66px;top:24px;width:64px;height:40px;padding:4px;border:0;background:none;color:var(--os-ink);cursor:pointer;pointer-events:none;opacity:.8;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.wip-go svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 0 5px var(--os-bg)) drop-shadow(0 0 2px var(--os-bg))}
 body.screen-mode #laptop.active .wip-go{pointer-events:auto}
-.wip-go:hover{transform:rotate(-1deg) translateX(-10px)}
+.wip-go:hover{opacity:1;color:#C9701A;transform:translateX(-6px)}
 .wip-go:hover svg{animation:wgNudge .7s ease-in-out infinite}
-.wip-go:hover{box-shadow:0 0 0 2.5px var(--os-ink),2px 3px 0 0 var(--os-ink)}
-.wip-go:hover span,.wip-go:hover svg{color:#C9701A}
-@keyframes wgNudge{50%{transform:translateX(-8px)}}
-body.lights-off .wip-go:hover span{color:#F5A443}
-body.lights-off .wip-go:hover svg{color:#F5A443}
+body.lights-off .wip-go:hover{color:#F5A443}
+@keyframes wgNudge{50%{transform:translateX(-6px)}}
 #laptop .lap-wip .meta{top:76px}
 #laptop[data-skin="wip"] .os-view[data-view="home"]>*:not(.sx-look){display:none!important}
 .sk-world{display:none}
@@ -1179,7 +1173,7 @@ body.intro .player{transform:translateY(110%)}
         </div>
         <div class="quote">nothing here is done. that's the point.</div>
         <div class="foot fl">music · art · tees · games</div>
-        <button class="wip-go" id="wipGo" type="button" tabindex="-1" aria-label="Go to the monitor"><svg viewBox="0 0 150 70" aria-hidden="true"><path class="sh" d="M142 40c-30 6-62 8-92 2-14-3-26-8-36-14"/><path class="hd" d="M28 12c-6 6-12 11-18 15 8 2 15 5 22 10"/></svg><span>the work lives<br>on the monitor</span></button>
+        <button class="wip-go" id="wipGo" type="button" tabindex="-1" aria-label="Pan over to the monitor" title="to the monitor"><svg viewBox="0 0 64 32" aria-hidden="true"><path d="M58 17c-14 2-30 2-46-1"/><path d="M19 7c-5 4-9 7-12 9 5 2 9 5 13 9"/></svg></button>
         <div class="foot fr">draft, always</div>
       </div>
       <div class="os-view" data-view="home">
