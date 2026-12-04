@@ -365,6 +365,32 @@ body:not(.screen-mode) #laptop .os-tr .eq i{animation-play-state:paused}
 .sx-hint{position:absolute;left:0;right:0;bottom:36px;text-align:center;z-index:1;font:18px 'Special Elite',monospace;color:var(--os-dim);opacity:0;transition:opacity .4s}
 body.screen-mode #laptop.active .sx-hint{opacity:1}
 .sx-games{padding:30px 36px;overflow:auto}
+/* settings: a sheet that slides in on the right, so the look stays visible behind it while you choose */
+.sx-gear{padding:0;width:48px;justify-content:center}
+.sx-gear svg{width:24px;height:24px}
+.sx-set{position:absolute;right:40px;top:124px;bottom:30px;width:580px;box-sizing:border-box;z-index:3;padding:20px 26px;display:flex;flex-direction:column;gap:16px;overflow:auto;
+  background:var(--os-bg);color:var(--os-ink);font-family:'Special Elite',monospace;transform:translateX(640px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease}
+.sx-set::before{content:"";position:absolute;inset:0;border:3px solid var(--os-ink);border-radius:var(--os-r);box-shadow:3px 4px 0 -1px var(--os-bg),4px 5px 0 0 var(--os-ink);pointer-events:none}
+#laptop.set .sx-set{transform:none;opacity:1;pointer-events:auto}
+#laptop.set .sx-dock{opacity:.25}
+body #laptop.set .sx-hint{opacity:0!important}
+.sx-set-top{display:flex;justify-content:space-between;align-items:center}
+.sx-set-top b{font:400 46px/1 'Cabin Sketch',var(--sans)}
+.sx-x{width:48px;height:48px;border:2.5px solid var(--os-ink);border-radius:24px 20px 26px 22px;background:none;color:var(--os-ink);font:22px var(--sans);cursor:pointer}
+.sx-set-sec{display:flex;flex-direction:column;gap:12px}
+.sx-set-l{font:22px 'Special Elite',monospace;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.sx-set-l i{font:24px 'Gochi Hand',cursive;font-style:normal;color:var(--os-dim)}
+.sx-looks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sx-looks button{position:relative;text-align:left;padding:9px 14px;border:0;background:none;color:var(--os-ink);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.sx-looks button::before{content:"";position:absolute;inset:0;border:2px solid var(--os-ink);border-radius:14px 18px 12px 16px;opacity:.45}
+.sx-looks button b{font:400 30px/1.1 'Cabin Sketch',var(--sans)}
+.sx-looks button small{font:16px 'Special Elite',monospace;color:var(--os-dim);line-height:1.3}
+.sx-looks button[aria-pressed=true]::before{opacity:1;border-width:3px;box-shadow:3px 3px 0 0 var(--os-ink)}
+.sx-seg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:18px 'Special Elite',monospace;color:var(--os-dim)}
+.sx-seg button{height:44px;padding:0 16px;border:2px solid var(--os-ink);border-radius:22px 18px 24px 20px;background:none;color:var(--os-ink);font:19px 'Special Elite',monospace;cursor:pointer}
+.sx-seg button[aria-pressed=true]{background:var(--os-ink);color:var(--os-bg)}
+.sx-big{align-self:flex-start;height:52px;padding:0 22px;border:0;border-radius:26px 22px 28px 24px;background:var(--os-ink);color:var(--os-bg);font:22px 'Special Elite',monospace;cursor:pointer}
+
 /* ambient mode (like screens): after 30 s with nothing touched, everything but the look fades away, your photos and
    art drift past one by one, and a small clock sits bottom right. Anything you do on the laptop brings it back. */
 .sx-top,.sx-ctl,.sx-dock{transition:opacity 1.2s ease}
@@ -1013,11 +1039,21 @@ body.intro .player{transform:translateY(110%)}
           <div class="sx-line" id="sxLine">idk∗os <i>(wip)</i></div>
         </div>
         <div class="sx-ctl">
+          <button class="sx-lookbtn sx-gear" id="sxGear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></button>
           <button class="sx-lookbtn" id="sxLookBtn" title="Change the look"><span>look</span><b id="sxLookName">graphite</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
           <button class="os-mode" id="osMode" aria-label="Switch light and dark"><span class="l">LIGHT</span><span class="sw"></span><span class="d">DARK</span></button>
         </div>
         <nav class="sx-dock" id="sxDock" aria-label="Apps"></nav>
-        <div class="sx-hint">← → to move · enter to open</div>
+        <aside class="sx-set" id="sxSet" aria-label="Settings">
+          <div class="sx-set-top"><b>settings</b><button class="sx-x" id="sxSetX" aria-label="Close settings">✕</button></div>
+          <div class="sx-set-sec"><div class="sx-set-l">look <i>lamp on and lamp off keep their own</i></div><div class="sx-looks" id="sxLooks"></div></div>
+          <div class="sx-set-sec"><div class="sx-set-l">lamp</div><div class="sx-seg" data-set="lamp"><button data-v="on">on · ink</button><button data-v="off">off · chalk</button></div></div>
+          <div class="sx-set-sec"><div class="sx-set-l">ambient mode <i>your photos and art, and a clock</i></div>
+            <button class="sx-big" id="sxAmbNow">start ambient now</button>
+            <div class="sx-seg" data-set="amb"><span>starts after</span><button data-v="30000">30 s</button><button data-v="60000">1 min</button><button data-v="300000">5 min</button><button data-v="0">never</button></div></div>
+          <div class="sx-set-sec"><div class="sx-set-l">clock</div><div class="sx-seg" data-set="h12"><button data-v="0">24 h</button><button data-v="1">12 h</button></div></div>
+        </aside>
+        <div class="sx-hint">← → to move · enter to open · a for ambient mode</div>
       </div>
 
       <div class="os-view" data-view="games"><div class="os-win">
@@ -2199,6 +2235,7 @@ const SX_DOCK = [
   { k:'wardrobe', room:'tees' },
   { k:'archive', room:'archive' },
   { k:'about', room:'about' },
+  { k:'settings', go:() => sxSetOpen(true) },
 ];
 const sxD = { focus:0, x:0, raf:0, btns:[] };
 function sxDockBuild(){
@@ -2245,11 +2282,12 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight'){ e.preventDefault(); sxFocus(sxD.focus + 1); }
   if (e.key === 'ArrowLeft'){ e.preventDefault(); sxFocus(sxD.focus - 1); }
   if (e.key === 'Enter'){ e.preventDefault(); sxOpen(sxD.focus); }
+  if (e.key === 'a' || e.key === 'A'){ clearTimeout(amb.t); if (amb.on) ambPoke(); else ambOn(); }
 });
 // the clock and the status line, like screens' "sun 29 nov · remote ready"
 function sxStatus(){
   const d = new Date();
-  $('#sxClock').textContent = $('#sxAmbClock').textContent = d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', hour12:false });
+  $('#sxClock').textContent = $('#sxAmbClock').textContent = sxSet.h12 ? d.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', hour12:true }).replace(/\s?[AP]M$/i, '') : d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', hour12:false });
   const day = d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }).toLowerCase().replace(',', '');
   const t = TRACKS[idx], videoOn = typeof monVideoOn === 'function' && monVideoOn() && !$('#mvVideo').paused;
   let now = 'nothing playing';
@@ -2263,11 +2301,40 @@ function sxStatus(){
   // a dot over whatever is playing
   sxD.btns.forEach((b, i) => b.classList.toggle('on', (i === 0 && SRC === 'spotify' && SP && !SP.paused) || (i === 1 && SRC === 'local' && playing) || (i === 3 && videoOn)));
 }
+// ---- settings
+const sxSet = { amb:30000, h12:false };
+try { Object.assign(sxSet, JSON.parse(localStorage.getItem('idk-sxset') || '{}')); } catch {}
+const sxSave = () => { try { localStorage.setItem('idk-sxset', JSON.stringify(sxSet)); } catch {} };
+const SX_BLURB = { ink:'liquid graphite, slow light on its surface', aurora:'fluid colour drifting', dusk:'a slow gradient, like the sky after sunset', embers:'soft points of warm light, rising', breathe:'a flower of light that breathes in and out' };
+function sxSetOpen(on){
+  if (on && $('#laptop').dataset.os !== 'home') osGo('home');
+  $('#laptop').classList.toggle('set', on); if (on){ ambOff(); sxSetUI(); }
+  ambPoke();
+}
+function sxSetUI(){
+  const k = body.classList.contains('lights-off') ? 'off' : 'on';
+  const box = $('#sxLooks'); box.innerHTML = '';
+  SX_LOOKS.forEach(L => { const b = el('button'); b.setAttribute('aria-pressed', String(sxLook[k] === L.id)); b.append(el('b', null, L.name), el('small', null, SX_BLURB[L.id]));
+    b.addEventListener('click', () => { sxLook[k] = L.id; try { localStorage.setItem('idk-sxlook', JSON.stringify(sxLook)); } catch {} sxLookUI(); sxSetUI(); }); box.appendChild(b); });
+  const pick = (name, val) => document.querySelectorAll(`.sx-seg[data-set="${name}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(val))));
+  pick('lamp', k); pick('amb', sxSet.amb); pick('h12', sxSet.h12 ? 1 : 0);
+}
+document.querySelectorAll('.sx-seg button').forEach(b => b.addEventListener('click', () => {
+  const name = b.parentElement.dataset.set, v = b.dataset.v;
+  if (name === 'lamp') setLights(lit = v === 'on');
+  if (name === 'amb'){ sxSet.amb = +v; sxSave(); ambPoke(); }
+  if (name === 'h12'){ sxSet.h12 = v === '1'; sxSave(); sxStatus(); }
+  setTimeout(sxSetUI, 0);
+}));
+$('#sxGear').addEventListener('click', () => sxSetOpen(!$('#laptop').classList.contains('set')));
+$('#sxSetX').addEventListener('click', () => sxSetOpen(false));
+$('#sxAmbNow').addEventListener('click', () => { sxSetOpen(false); clearTimeout(amb.t); setTimeout(ambOn, 250); });
+
 // ---- ambient
 const amb = { on:false, t:0, step:0, list:[], i:-1, layer:0 };
 function ambPoke(){
   clearTimeout(amb.t); if (amb.on) ambOff();
-  amb.t = setTimeout(ambOn, 30000);
+  if (sxSet.amb > 0 && !$('#laptop').classList.contains('set')) amb.t = setTimeout(ambOn, sxSet.amb);
 }
 async function ambOn(){
   if ($('#laptop').dataset.os !== 'home' || document.hidden){ ambPoke(); return; }
@@ -2292,7 +2359,7 @@ function ambNext(){
 // waking up: any mouse movement while you're zoomed in on the laptop, or pointing at it on the desk
 ['pointermove', 'pointerdown', 'wheel'].forEach(ev => addEventListener(ev, () => { if (inRoom === 'screen-laptop') ambPoke(); }, { passive:true }));
 document.querySelectorAll('[data-focus="laptop"]').forEach(h => h.addEventListener('pointerenter', ambPoke));
-addEventListener('keydown', () => { if (inRoom === 'screen-laptop') ambPoke(); });
+addEventListener('keydown', (e) => { if (inRoom === 'screen-laptop' && e.key !== 'a' && e.key !== 'A') ambPoke(); });   // A is ambient's own key
 ambPoke();
 
 sxDockBuild();
