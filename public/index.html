@@ -277,7 +277,7 @@ body:not(.screen-mode) #laptop .os-tr .eq i{animation-play-state:paused}
 #monitor{background:var(--os-bg);color:var(--os-ink)}
 #monitor .inner,#monitor .bar{display:none}
 .mon-wip{position:absolute;inset:0;font-family:'Special Elite',monospace;color:var(--os-ink)}
-#monitor.embed .mon-wip,#monitor.now .mon-wip,#monitor.app .mon-wip{display:none}
+
 .mon-wip .crop{position:absolute;width:34px;height:34px;border:0 solid var(--os-ink)}
 .mon-wip .tl{left:28px;top:28px;border-width:2.5px 0 0 2.5px} .mon-wip .tr{right:28px;top:28px;border-width:2.5px 2.5px 0 0}
 .mon-wip .bl{left:28px;bottom:28px;border-width:0 0 2.5px 2.5px} .mon-wip .br{right:28px;bottom:28px;border-width:0 2.5px 2.5px 0}
@@ -448,7 +448,26 @@ body.lights-off .sk-card .pic img{filter:brightness(.85)}
 #laptop[data-skin="ambient"] .sk-tiles{flex-wrap:wrap;transform:none!important}
 #laptop[data-skin="ambient"] .sk.row-apps .sk-page{transform:translateY(-480px)}
 /* the world skin: idk∗world itself, running inside the laptop screen */
-.sk-world{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--os-bg)}
+/* the planet lives on the monitor now */
+#monitor .mon-world{position:absolute;inset:0;display:none;z-index:4;background:var(--os-bg)}
+#monitor.planet .mon-world{display:block}
+.mw-frame{display:block;width:100%;height:100%;border:0;background:var(--os-bg)}
+body:not(.screen-mode) .mw-frame,#monitor:not(.active) .mw-frame{pointer-events:none}
+/* the switch at the top of the monitor: planet, visualizer, album art */
+.mw-bar{position:absolute;left:50%;top:26px;z-index:6;display:flex;gap:4px;padding:5px;transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
+  background:var(--os-bg);color:var(--os-ink);border:2.5px solid var(--os-ink);border-radius:26px 22px 28px 24px / 24px 28px 22px 26px;font:18px 'Special Elite',monospace}
+.mw-bar button{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:20px;background:none;color:inherit;font:inherit;cursor:pointer}
+.mw-bar button[hidden]{display:none}
+.mw-bar button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mw-bar button[aria-pressed="true"]{background:var(--os-ink);color:var(--os-bg)}
+.mw-bar button:hover:not([aria-pressed="true"]){background:color-mix(in srgb,var(--os-ink) 12%,transparent)}
+body.screen-mode #monitor.active.mwb .mw-bar{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+/* the laptop: the work-in-progress page and the brand, nothing to click */
+#laptop .lap-wip{z-index:3;background:var(--os-bg)}
+#laptop .lap-wip .word{top:262px}
+#laptop .lap-wip .meta{top:76px}
+#laptop[data-skin="wip"] .os-view[data-view="home"]>*{display:none!important}
+.sk-world{display:none}
 .sk-wgear{position:absolute;right:48px;top:44px;z-index:2;display:none}
 #laptop[data-skin="world"] .sk-world,#laptop[data-skin="world"] .sk-wgear{display:flex}
 #laptop[data-skin="world"] .sk-world{display:block}
@@ -1057,29 +1076,11 @@ body.intro .player{transform:translateY(110%)}
         <aside class="mv-side" id="mvSide"><div class="vd-lbl"><span>VIDEOS</span></div><ol class="mv-items" id="mvItems"></ol></aside>
         <div class="mv-line"><span id="mvLine"></span></div>
       </div>
-      <div class="mon-wip" aria-hidden="true">
-        <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
-        <div class="meta ml">IDK∗WTNT<span>status: work in progress</span></div>
-        <div class="meta mr">REV. 03<span id="wipDate"></span><span>built at night</span></div>
-        <div class="word">
-          <div class="letters"><span>W</span><span class="i">I
-        <!-- the dot of the I: a scribbled open ring, hatched like the letters, with a wavy idk∗wtnt star bursting out of its right side -->
-        <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" class="wip-dot">
-          <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M69 66 C74.0 52.8 64.0 39.6 69.0 26.0"></path><path d="M69 66 C75.8 63.5 76.2 54.5 83.1 51.9"></path><path d="M69 66 C82.2 71.0 95.4 61.0 109.0 66.0"></path><path d="M69 66 C71.5 72.8 80.5 73.2 83.1 80.1"></path><path d="M69 66 C64.0 79.2 74.0 92.4 69.0 106.0"></path><path d="M69 66 C62.2 68.5 61.8 77.5 54.9 80.1"></path><path d="M69 66 C55.8 61.0 42.6 71.0 29.0 66.0"></path><path d="M69 66 C66.5 59.2 57.5 58.8 54.9 51.9"></path></g>
-          <path d="M61.7 48.3 A25 25 0 1 0 61.7 83.7 Z" style="fill:var(--os-bg)"></path>
-          <circle cx="69" cy="66" r="5" fill="currentColor"></circle>
-          <clipPath id="dotClip"><path d="M61.7 48.3 A25 25 0 1 0 61.7 83.7 Z"></path></clipPath>
-          <g clip-path="url(#dotClip)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"><path d="M4 100 L48 30"></path><path d="M11 100 L55 30"></path><path d="M18 100 L62 30"></path><path d="M25 100 L69 30"></path><path d="M32 100 L76 30"></path><path d="M39 100 L83 30"></path><path d="M46 100 L90 30"></path><path d="M53 100 L97 30"></path><path d="M60 100 L104 30"></path><path d="M67 100 L111 30"></path><path d="M74 100 L118 30"></path></g>
-          <path d="M61.0 47.7 A25 25 0 1 0 62.0 83.4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
-          <path d="M63.0 49.9 A23.5 23.5 0 1 0 60.1 83.0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path>
-          <path d="M59.3 46.1 A26.5 26.5 0 1 0 63.3 84.0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
-        </svg>
-          </span><span>P</span><em class="fin">finished</em></div>
-          <svg class="under" width="420" height="34" viewBox="0 0 420 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 20c60-14 140-16 210-8s140 6 194-8"/><path d="M40 28c90-8 200-10 320-4"/></svg>
-        </div>
-        <div class="quote">nothing here is done. that's the point.</div>
-        <div class="foot fl">music · art · tees · games</div>
-        <div class="foot fr">draft, always</div>
+      <div class="mon-world" id="monWorld"><iframe class="mw-frame" id="skWorld" title="idk∗world" tabindex="-1"></iframe></div>
+      <div class="mw-bar" id="mwBar" role="group" aria-label="What the monitor shows">
+        <button data-mw="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>Planet</button>
+        <button data-mw="viz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18V11M9 18V6M13 18V9M17 18V4M21 18v-6"/></svg>Visualizer</button>
+        <button data-mw="art"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>Album art</button>
       </div>
       <div class="mon-embed" id="monEmbed"></div>
       <div class="mon-app" id="monApp"></div>
@@ -1121,9 +1122,32 @@ body.intro .player{transform:translateY(110%)}
       <div class="os-bar"><span class="os-name">IDK∗OS<i>(wip)</i></span>
         <span class="os-right"><span class="os-now"><i id="osNowArt"></i><span id="osNow">Nothing playing</span></span><span id="osClock"></span></span></div>
 
+      <div class="mon-wip lap-wip" aria-hidden="true">
+        <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+        <div class="meta ml">IDK∗WTNT<span>status: work in progress</span></div>
+        <div class="meta mr">REV. 03<span id="wipDate"></span><span>built at night</span></div>
+        <div class="word">
+          <div class="letters"><span>W</span><span class="i">I
+        <!-- the dot of the I: a scribbled open ring, hatched like the letters, with a wavy idk∗wtnt star bursting out of its right side -->
+        <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" class="wip-dot">
+          <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M69 66 C74.0 52.8 64.0 39.6 69.0 26.0"></path><path d="M69 66 C75.8 63.5 76.2 54.5 83.1 51.9"></path><path d="M69 66 C82.2 71.0 95.4 61.0 109.0 66.0"></path><path d="M69 66 C71.5 72.8 80.5 73.2 83.1 80.1"></path><path d="M69 66 C64.0 79.2 74.0 92.4 69.0 106.0"></path><path d="M69 66 C62.2 68.5 61.8 77.5 54.9 80.1"></path><path d="M69 66 C55.8 61.0 42.6 71.0 29.0 66.0"></path><path d="M69 66 C66.5 59.2 57.5 58.8 54.9 51.9"></path></g>
+          <path d="M61.7 48.3 A25 25 0 1 0 61.7 83.7 Z" style="fill:var(--os-bg)"></path>
+          <circle cx="69" cy="66" r="5" fill="currentColor"></circle>
+          <clipPath id="dotClip"><path d="M61.7 48.3 A25 25 0 1 0 61.7 83.7 Z"></path></clipPath>
+          <g clip-path="url(#dotClip)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"><path d="M4 100 L48 30"></path><path d="M11 100 L55 30"></path><path d="M18 100 L62 30"></path><path d="M25 100 L69 30"></path><path d="M32 100 L76 30"></path><path d="M39 100 L83 30"></path><path d="M46 100 L90 30"></path><path d="M53 100 L97 30"></path><path d="M60 100 L104 30"></path><path d="M67 100 L111 30"></path><path d="M74 100 L118 30"></path></g>
+          <path d="M61.0 47.7 A25 25 0 1 0 62.0 83.4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M63.0 49.9 A23.5 23.5 0 1 0 60.1 83.0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path>
+          <path d="M59.3 46.1 A26.5 26.5 0 1 0 63.3 84.0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+        </svg>
+          </span><span>P</span><em class="fin">finished</em></div>
+          <svg class="under" width="420" height="34" viewBox="0 0 420 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 20c60-14 140-16 210-8s140 6 194-8"/><path d="M40 28c90-8 200-10 320-4"/></svg>
+        </div>
+        <div class="quote">nothing here is done. that's the point.</div>
+        <div class="foot fl">music · art · tees · games</div>
+        <div class="foot fr">draft, always</div>
+      </div>
       <div class="os-view" data-view="home">
         <canvas class="sx-look" id="sxLook" width="720" height="450" aria-hidden="true"></canvas>
-        <iframe class="sk-world" id="skWorld" title="idk∗world" tabindex="-1"></iframe>
         <button class="sx-lookbtn sx-gear sk-wgear" id="skWGear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></button>
         <div class="sk" id="sk">
           <div class="sk-back"><img class="sk-art" alt=""><img class="sk-art" alt=""><div class="sk-scrim"></div></div>
@@ -1208,12 +1232,12 @@ body.intro .player{transform:translateY(110%)}
     </div>
 
     <!-- Hotspots. Positions are % of the photo, so they stay glued to the objects at any size. -->
-    <button class="hs quad" data-focus="monitor" data-screen="monitor" style="inset:0;clip-path:polygon(0.3% 13.8%,41.8% 11.07%,41.8% 36.27%,6.1% 44.8%);--dx:24%;--dy:25%" aria-label="Monitor: open Video">
-      <span class="dot"></span><span class="tag"><b>Video</b><small>the monitor</small></span></button>
+    <button class="hs quad" data-focus="monitor" data-screen="monitor" style="inset:0;clip-path:polygon(0.3% 13.8%,41.8% 11.07%,41.8% 36.27%,6.1% 44.8%);--dx:24%;--dy:25%" aria-label="Monitor: the planet, explore the work">
+      <span class="dot"></span><span class="tag"><b>idk∗world</b><small>the planet, on the monitor</small></span></button>
     <button class="hs" data-go="photos" style="left:18%;top:6.4%;width:6.6%;height:5.2%" aria-label="Webcam: open Photos">
       <span class="dot"></span><span class="tag"><b>Photos</b><small>the webcam</small></span></button>
-    <button class="hs" data-focus="laptop" data-screen="laptop" style="left:44.2%;top:34.2%;width:17.8%;height:16%" aria-label="Laptop: open Spotify, games and apps" id="laptopHs">
-      <span class="dot"></span><span class="tag"><b id="laptopTag">Laptop</b><small id="laptopSub">Spotify, games and apps</small></span></button>
+    <button class="hs" data-focus="laptop" data-screen="laptop" style="left:44.2%;top:34.2%;width:17.8%;height:16%" aria-label="Laptop: work in progress" id="laptopHs">
+      <span class="dot"></span><span class="tag"><b id="laptopTag">WIP</b><small id="laptopSub">the laptop</small></span></button>
     <button class="hs" data-go="sound" style="left:1%;top:47%;width:15%;height:52%;--dy:62%" aria-label="Guitar: open Sound">
       <span class="dot"></span><span class="tag up"><b>Sound</b><small>the guitar</small></span></button>
     <button class="hs" data-go="sound" style="left:36.6%;top:73.2%;width:26%;height:16.3%" aria-label="AKAI keys: open Sound">
@@ -1387,7 +1411,7 @@ function camMove(){
 }
 function camDone(){
   clearTimeout(camT); if (!body.classList.contains('moving')) return;
-  body.classList.remove('moving'); if (window.Viz && Viz.hold){ vizQuality(); Viz.hold(monView === 'art' || (!!inRoom && !String(inRoom).startsWith('screen'))); }
+  body.classList.remove('moving'); if (typeof monSync === 'function') monSync(); if (window.Viz && Viz.hold){ vizQuality(); Viz.hold(planetOn() || monView === 'art' || (!!inRoom && !String(inRoom).startsWith('screen'))); }
 }
 // the monitor's visuals: full size when you're looking at it, lighter when it's small in the room view
 function vizQuality(){
@@ -1993,7 +2017,7 @@ function focusScreen(id){
   const appOn = id === 'monitor' && $('#monitor').classList.contains('app');
   $('#openSpotify').hidden = !(id === 'monitor' && embedItem && !appOn);
   $('#appFull').hidden = !appOn;
-  $('#toLaptop').hidden = id !== 'monitor';
+  $('#toLaptop').hidden = true; monSync();
   if (id === 'monitor' && embedItem) $('#openSpotify').href = embedItem.url;
   history.replaceState(null, '', '#' + (id === 'laptop' ? 'laptop' : 'monitor'));
   sendStat({ type:'room', room:'spotify' });
@@ -2003,9 +2027,7 @@ $('#toLaptop').addEventListener('click', () => focusScreen('laptop'));
 
 // the two hotspots decide where to go based on what's available
 document.querySelector('[data-focus="laptop"]').addEventListener('click', () => focusScreen('laptop'));
-document.querySelector('[data-focus="monitor"]').addEventListener('click', () => {
-  if (embedItem || curApp || vizSrc || monVideoOn()) focusScreen('monitor'); else openVideos();
-});
+document.querySelector('[data-focus="monitor"]').addEventListener('click', () => focusScreen('monitor'));
 
 /* Spotify's player on the monitor, driven through its iFrame API so the bar at the bottom
    shows what's playing and its buttons work */
@@ -2061,7 +2083,7 @@ function plainEmbed(item){
 }
 function openOnMonitor(item){
   embedItem = item; nowMeta = null;
-  $('#monitor').classList.remove('now', 'app'); $('#monitor').classList.add('embed');
+  $('#monitor').classList.remove('now', 'app'); $('#monitor').classList.add('embed'); if (monView === 'world') setMonView('viz');
   vizShow('embed', { title: item.name, artist: item.by || TYPE_LABEL[item.type] || 'Spotify', cover: item.image, id: item.id }); Viz.clock(() => spPos()); Viz.play(false);
   showEmbedInBar(item);
   focusScreen('monitor');
@@ -2312,7 +2334,7 @@ function sxDraw(){
 }
 // it only moves while it can be seen: laptop on its home screen, no room open, the camera still, the tab in front
 function sxLive(){
-  return $('#laptop').dataset.os === 'home' && $('#laptop').dataset.skin !== 'world' && !(amb.on && amb.list.length) && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
+  return $('#laptop').dataset.os === 'home' && !/^(world|wip)$/.test($('#laptop').dataset.skin) && !(amb.on && amb.list.length) && !document.hidden && !body.classList.contains('moving') && !(inRoom && !String(inRoom).startsWith('screen'));
 }
 function sxLoop(t){
   sx.raf = 0;
@@ -2449,7 +2471,7 @@ function ambPoke(){
 }
 async function ambOn(){
   if ($('#laptop').dataset.os !== 'home' || document.hidden){ ambPoke(); return; }
-  if (sk.skin === 'world' || (sk.skin === 'ambient' && $('#laptop').classList.contains('skph'))) return;   // its photos are already the home, as on the TV
+  if (sk.skin === 'world' || sk.skin === 'wip' || (sk.skin === 'ambient' && $('#laptop').classList.contains('skph'))) return;   // its photos are already the home, as on the TV
   try { const items = await library(); amb.list = items.filter(i => (i.type === 'photo' || i.type === 'art') && /^image\//.test(i.fileType || 'image/')).map(i => ({ src: i.type === 'photo' || i.type === 'art' ? i.url : i.cover, cap: i.title, at: i.createdAt })); } catch { amb.list = []; }
   amb.on = true; $('#laptop').classList.add('amb'); $('.sx-amb').classList.toggle('ph', amb.list.length > 0);
   sxStatus(); if (amb.list.length) ambNext(); else { $('#sxAmbCap').textContent = sxCur().name; sxWake(); }
@@ -2491,12 +2513,11 @@ const SK_MENU = [
   { k:'games', go:() => osGo('games') },
   { k:'settings', go:() => sxSetOpen(true) },
 ];
-const sk = { skin:'world', row:'cards', col:{ menu:0, cards:0, apps:0 }, cards:[], art:0 };
-try { const v = localStorage.getItem('idk-skin'); if (SK_LIST.some(s => s.id === v)) sk.skin = v; } catch {}
+const sk = { skin:'wip', row:'cards', col:{ menu:0, cards:0, apps:0 }, cards:[], art:0 };   // the laptop shows the wip page; the planet is on the monitor
 const skRoot = () => $('#sk');
 function skSetSkin(id){
   sk.skin = id; try { localStorage.setItem('idk-skin', id); } catch {}
-  $('#laptop').dataset.skin = id; if (id === 'world') wdLoad(); sk.row = 'cards'; skRender(); ambPoke(); sxWake();
+  $('#laptop').dataset.skin = id; sk.row = 'cards'; skRender(); ambPoke(); sxWake();
 }
 // what the "pick up where you left off" row holds: your newest work first
 async function skCards(){
@@ -2530,7 +2551,7 @@ function skCard(c, i, row){
   return b;
 }
 async function skRender(){
-  const root = skRoot(); if (!root || sk.skin === 'quiet' || sk.skin === 'world') return;
+  const root = skRoot(); if (!root || /^(quiet|world|wip)$/.test(sk.skin)) return;
   sk.cards = await skCards();
   const cards = $('#skCards'); cards.innerHTML = ''; sk.cards.forEach((c, i) => cards.appendChild(skCard(c, i, 'cards')));
   const tiles = $('#skTiles'); tiles.innerHTML = '';
@@ -2578,7 +2599,7 @@ async function skAmbient(){
 }
 // the remote: ← → along a row, ↑ ↓ between the menu, the row and the apps, enter opens
 addEventListener('keydown', (e) => {
-  if (inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || sk.skin === 'quiet' || sk.skin === 'world' || $('#laptop').classList.contains('set') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || /^(quiet|world|wip)$/.test(sk.skin) || $('#laptop').classList.contains('set') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   const order = ['menu', 'cards', 'apps'], r = order.indexOf(sk.row);
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); skFocus(sk.row, sk.col[sk.row] + (e.key === 'ArrowRight' ? 1 : -1)); }
   else if (e.key === 'ArrowDown' && r < 2){ e.preventDefault(); skFocus(order[r + 1], sk.col[order[r + 1]]); }
@@ -2610,12 +2631,11 @@ function wdNow(){
 }
 // full speed when you're zoomed in on the laptop, a slow turn when it's small on the desk, off in a room or mid-zoom
 function wdPace(){
-  if (sk.skin !== 'world') return;
-  const m = document.hidden || body.classList.contains('moving') || (inRoom && !String(inRoom).startsWith('screen')) || $('#laptop').dataset.os !== 'home' || (inRoom && inRoom !== 'screen-laptop') ? 'off'
-    : inRoom === 'screen-laptop' ? 'full' : 'low';
+  const m = document.hidden || body.classList.contains('moving') || !planetOn() || (inRoom && inRoom !== 'screen-monitor') ? 'off'
+    : inRoom === 'screen-monitor' ? 'full' : 'low';
   if (m !== wdMode){ wdMode = m; toWorld({ type:'mode', mode:m }); }
 }
-setInterval(() => { wdPace(); if (sk.skin === 'world') toWorld(wdNow()); }, 600);
+setInterval(() => { monSync(); wdPace(); toWorld(wdNow()); }, 400);
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.src !== 'idk-world') return;
   const m = e.data;
@@ -2629,15 +2649,34 @@ addEventListener('message', (e) => {
 });
 // keys go to the world while you're looking at it; Esc first climbs out of a world, then back to the desk
 addEventListener('keydown', (e) => {
-  if (sk.skin !== 'world' || inRoom !== 'screen-laptop' || $('#laptop').dataset.os !== 'home' || $('#laptop').classList.contains('set') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (inRoom !== 'screen-monitor' || !planetOn() || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (/^(ArrowLeft|ArrowRight|Enter)$/.test(e.key) || ((e.key === 'Escape' || e.key === 'Backspace') && wdInside)){
     e.preventDefault(); e.stopImmediatePropagation(); toWorld({ type:'key', key:e.key });
   }
 }, true);
 $('#skWGear').addEventListener('click', () => sxSetOpen(!$('#laptop').classList.contains('set')));
+/* ---------- the monitor: the planet by default; the visualizer, album art, a video or Spotify's player on top when you pick them ---------- */
+function planetOn(){ return $('#monitor').classList.contains('planet'); }
+function musicNow(){ return (SRC === 'local' && playing) || (SRC === 'spotify' && !SP.paused) || (SRC === 'embed' && playing); }
+function monSync(){
+  const m = $('#monitor'), busy = m.classList.contains('video') || m.classList.contains('app');
+  const other = m.classList.contains('club') || m.classList.contains('embed');
+  const zoomed = inRoom === 'screen-monitor';
+  // on the desk with a song playing, the monitor dances; zoom in and you're back on the planet
+  const p = !busy && (!other || (monView === 'world' && (zoomed || !musicNow())));
+  if (p !== planetOn()){ m.classList.toggle('planet', p); if (window.Viz && Viz.hold && !body.classList.contains('moving')) Viz.hold(p || monView === 'art' || (!!inRoom && !String(inRoom).startsWith('screen'))); wdPace(); }
+  const shown = p ? 'world' : busy ? '' : monView === 'world' ? 'viz' : monView;
+  m.classList.toggle('mwb', zoomed && (other || busy));
+  document.querySelectorAll('#mwBar [data-mw]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.mw === shown)); b.hidden = b.dataset.mw !== 'world' && !other; });
+}
+document.querySelectorAll('#mwBar [data-mw]').forEach(b => b.addEventListener('click', () => {
+  const m = $('#monitor');
+  if (b.dataset.mw === 'world'){ closeMonVideo(); if (curApp){ $('#monApp').innerHTML = ''; curApp = null; m.classList.remove('app'); } }
+  setMonView(b.dataset.mw, true); monSync();
+}));
 
 sxDockBuild();
-$('#laptop').dataset.skin = sk.skin; if (sk.skin === 'world') wdLoad(); skRender(); setInterval(skTick, 2000); setTimeout(skTick, 50);
+$('#laptop').dataset.skin = sk.skin; wdLoad(); skRender(); setInterval(skTick, 2000); setTimeout(skTick, 50);
 if (sxInit()){ sxLookUI(); sxWake(); }
 sxStatus(); setInterval(sxStatus, 2000);
 setInterval(() => {   // the menu bar shows what the player at the bottom is playing
@@ -3024,7 +3063,7 @@ function vizSong(info, first){
   Viz.song(info, { first, onDark: (now) => { corner(); vizCard(info, now); } });
 }
 /* ---------- album art on the monitor (instead of the visualizer) ---------- */
-let monView = 'viz'; try { if (localStorage.getItem('idk-monview') === 'art') monView = 'art'; } catch {}
+let monView = 'world'; try { const v = localStorage.getItem('idk-monview'); if (v === 'art' || v === 'viz') monView = v; } catch {}
 function artSong(info){
   const box = $('#vzArt'), img = $('#vzArtImg');
   const put = () => {
@@ -3044,11 +3083,12 @@ function artWash(img){
 }
 $('#vzArtImg').addEventListener('load', (e) => artWash(e.target));
 function setMonView(v, keep){
-  monView = v === 'art' ? 'art' : 'viz';
+  monView = v === 'art' || v === 'world' ? v : 'viz';
   if (keep) try { localStorage.setItem('idk-monview', monView); } catch {}
   $('#monViz').classList.toggle('art', monView === 'art'); $('#vzCtl').classList.toggle('art-on', monView === 'art');
   document.querySelectorAll('#vzCtl [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === monView)));
-  if (window.Viz && Viz.hold && !body.classList.contains('moving')) Viz.hold(monView === 'art' || (!!inRoom && !String(inRoom).startsWith('screen')));   // no point drawing visuals nobody sees
+  if (typeof monSync === 'function') monSync();
+  if (window.Viz && Viz.hold && !body.classList.contains('moving')) Viz.hold(planetOn() || monView === 'art' || (!!inRoom && !String(inRoom).startsWith('screen')));   // no point drawing visuals nobody sees
   vizStatus();
 }
 function vizCard(info, now){

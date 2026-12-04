@@ -93,3 +93,5 @@ Pieces are listed in `WARDROBE` in `public/index.html`, with their models in `pu
 
 - `/world.html`: the home screen as a pencil-drawn three.js planet (source `src/world.js`, build `npx esbuild src/world.js --bundle --minify --format=esm --outfile=public/world.js`). One landmark per part of the work; click to fly in. Lamp on/off follows `?dark=1` or its own switch.
 - The laptop's home has three skins after screens (cinema, ambient, quiet), a settings sheet (gear, or "settings" in the dock/menu) and a screensaver (S, or after the time set in settings).
+
+**Screens (Dec 2026):** idk∗world lives on the monitor (`#monWorld`, iframe `world.html?embed=1`) and is the monitor's default. The switch at the top of the monitor (`#mwBar`) flips between Planet, Visualizer and Album art once something is playing; on the desk view with music playing the monitor shows the visualizer, and zooming in brings the planet back (`monSync()`). The laptop is fixed on the WIP page (`.lap-wip`, `sk.skin = 'wip'`); the old laptop skins are still in the code but not reachable.
