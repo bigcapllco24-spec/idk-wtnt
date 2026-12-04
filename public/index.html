@@ -2324,6 +2324,7 @@ $('#sxLookBtn').addEventListener('click', () => {
 
 // the dock: like screens, the item with focus swells and its neighbours lean in
 const SX_DOCK = [
+  { k:'world', go:() => { location.href = 'world.html' + (body.classList.contains('lights-off') ? '?dark=1' : ''); } },
   { k:'spotify', go:() => osGo('spotify') },
   { k:'my tracks', go:() => osGo('tracks') },
   { k:'games', go:() => osGo('games') },
@@ -2472,6 +2473,7 @@ const SK_LIST = [
 ];
 const SK_MENU = [
   { k:'home', go:() => skFocus('cards', 0) },
+  { k:'world', go:() => { location.href = 'world.html' + (body.classList.contains('lights-off') ? '?dark=1' : ''); } },
   { k:'music', go:() => osGo('tracks') },
   { k:'spotify', go:() => osGo('spotify') },
   { k:'videos', go:() => openVideos() },

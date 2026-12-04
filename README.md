@@ -88,3 +88,8 @@ Pieces are listed in `WARDROBE` in `public/index.html`, with their models in `pu
 ## 3D speed test
 
 `/3d-test.html` times the wardrobe's 3D drawing in several set-ups (plain model, shading, the weave texture, full resolution, resolution switching, and the real viewer while you drag it) and writes a report to copy. Source `src/perf.js`; rebuild with `npx esbuild src/perf.js --bundle --minify --format=esm --outfile=public/3d-test.js`.
+
+## idk∗world and the laptop skins
+
+- `/world.html`: the home screen as a pencil-drawn three.js planet (source `src/world.js`, build `npx esbuild src/world.js --bundle --minify --format=esm --outfile=public/world.js`). One landmark per part of the work; click to fly in. Lamp on/off follows `?dark=1` or its own switch.
+- The laptop's home has three skins after screens (cinema, ambient, quiet), a settings sheet (gear, or "settings" in the dock/menu) and a screensaver (S, or after the time set in settings).
