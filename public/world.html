@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>idk∗world</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Special+Elite&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+/* idk∗world: the home screen as a planet. Ink on paper with the lamp on, chalk on black with it off. */
+:root{--ink:#171512;--paper:#F4F1EA;--dim:#7A746B}
+body.dark{--ink:#EDEAE4;--paper:#0E0E0D;--dim:#8A867E}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;font-family:'Special Elite',monospace;transition:background .5s}
+#world{position:fixed;inset:0}
+#world canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#world canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* the time and the status line, like screens */
+.top{position:fixed;left:44px;top:34px;pointer-events:none}
+#time{font:400 110px/.9 'Cabin Sketch',sans-serif}
+#status{margin-top:12px;font-size:18px}
+.brand{font:26px 'Gochi Hand',cursive;color:var(--dim);margin-top:6px}
+.right{position:fixed;right:34px;top:34px;display:flex;gap:12px;align-items:center}
+.pill{position:relative;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;font-size:17px;text-decoration:none;color:var(--ink);background:var(--paper)}
+.pill::before{content:"";position:absolute;inset:0;border:2.5px solid var(--ink);border-radius:24px 20px 26px 22px / 22px 26px 20px 24px;pointer-events:none}
+#lamp b{font-weight:400}
+/* the name of the world in front, and its line */
+.now{position:fixed;left:0;right:0;bottom:118px;text-align:center;pointer-events:none;transition:opacity .4s}
+#hoverName{font:400 44px/1 'Cabin Sketch',sans-serif}
+#hoverLine{margin-top:8px;font:24px 'Gochi Hand',cursive;color:var(--dim)}
+/* the dock: the world names, swelling around the one in front */
+#dock{position:fixed;left:0;right:0;bottom:44px;display:flex;justify-content:center;align-items:flex-end;gap:28px;transition:opacity .4s}
+#dock button{position:relative;font-family:'Cabin Sketch',sans-serif;line-height:1;padding:0 2px 12px;white-space:nowrap}
+#dock button.f::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink);border-radius:2px;transform:rotate(-1deg)}
+.hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;font-size:14px;color:var(--dim);transition:opacity .4s}
+body.inside .now,body.inside #dock,body.inside .hint,body.inside .top{opacity:0;pointer-events:none}
+/* floating labels over each world */
+#tags{position:fixed;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;padding:4px 12px;font:20px 'Special Elite',monospace;background:var(--paper);transition:opacity .25s;white-space:nowrap}
+.tag::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:14px 10px 16px 12px;pointer-events:none}
+.tag.f{background:var(--ink);color:var(--paper)}
+/* inside a world: a panel with the work */
+#panel{position:fixed;right:28px;top:96px;bottom:28px;width:min(400px,calc(100% - 56px));box-sizing:border-box;padding:22px 24px;background:var(--paper);overflow:auto;
+  transform:translateX(calc(100% + 40px));transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+#panel::before{content:"";position:absolute;inset:0;border:3px solid var(--ink);border-radius:22px 28px 20px 26px / 26px 20px 28px 22px;box-shadow:4px 5px 0 0 var(--ink);pointer-events:none}
+#panel.on{transform:none}
+#panelTitle{margin:0;font:400 54px/1 'Cabin Sketch',sans-serif}
+#panelLine{margin:6px 0 18px;font:24px 'Gochi Hand',cursive;color:var(--dim)}
+#panel p{font-size:17px;line-height:1.5}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.list button{position:relative;width:100%;text-align:left;padding:10px 14px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.list button::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:14px 18px 12px 16px;opacity:.35;pointer-events:none}
+.list button:hover::before{opacity:1}
+.list button.on{background:var(--ink);color:var(--paper)}
+.list b{font-weight:400;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list small{font-size:14px;color:var(--dim);white-space:nowrap}
+.list button.on small{color:inherit;opacity:.8}
+.empty{color:var(--dim)}
+.btn{display:inline-block;margin-top:10px;padding:10px 18px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:22px 18px 24px 20px}
+#back{position:fixed;left:28px;top:28px;opacity:0;pointer-events:none;transition:opacity .4s}
+body.inside #back{opacity:1;pointer-events:auto}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;padding:10px 18px;background:var(--ink);color:var(--paper);border-radius:20px;transition:.3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){
+  #time{font-size:64px}.top{left:20px;top:20px}.right{right:16px;top:16px}
+  .now{bottom:118px}#hoverName{font-size:38px}#dock{gap:14px;bottom:36px;overflow-x:auto;justify-content:flex-start;padding:0 20px}
+  #panel{top:auto;height:52%;right:12px;left:12px;width:auto;bottom:12px;transform:translateY(110%)}
+}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="tags"></div>
+<div class="top"><div id="time">--:--</div><div id="status"></div><div class="brand">idk∗world (wip)</div></div>
+<div class="right"><a class="pill" href="/">← the desk</a><button class="pill" id="lamp" aria-pressed="true"><b>lamp on</b></button></div>
+<button class="pill" id="back">← back to the world</button>
+<div class="now"><div id="hoverName"></div><div id="hoverLine"></div></div>
+<nav id="dock" aria-label="Worlds"></nav>
+<div class="hint">drag to spin · ← → to turn · enter or click to go in · esc to come out</div>
+<aside id="panel" aria-live="polite"><h2 id="panelTitle"></h2><div id="panelLine"></div><div id="panelBody"></div></aside>
+<div id="toast" role="status"></div>
+<script type="module" src="world.js"></script>
+</body>
+</html>
